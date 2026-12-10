@@ -5,14 +5,34 @@ import { syncBroadcaster } from '../sync-service';
 
 const router = Router();
 
+function smpteToFrames(tc: string | null | undefined, fps: number = 24): number {
+  if (!tc) return 0;
+  const parts = tc.split(':').map(Number);
+  if (parts.length !== 4 || parts.some(isNaN)) return 0;
+  const [hh, mm, ss, ff] = parts;
+  return ((hh * 3600) + (mm * 60) + ss) * fps + ff;
+}
+
+function framesToSmpte(totalFrames: number, fps: number = 24): string {
+  const safe = Math.max(0, Math.round(totalFrames));
+  const ff = safe % fps;
+  const totalSec = Math.floor(safe / fps);
+  const ss = totalSec % 60;
+  const mm = Math.floor(totalSec / 60) % 60;
+  const hh = Math.floor(totalSec / 3600);
+  return [hh, mm, ss, ff].map(n => String(n).padStart(2, '0')).join(':');
+}
+
 /**
  * GET /api/shortlist
- * Returns all saved shortlisted candidates
+ * Returns all saved shortlisted candidates for a project
  */
 router.get('/', (req: Request, res: Response) => {
-  const shortlist = store.getShortlist();
+  const projectId = (req.query.projectId as string) || 'default';
+  const shortlist = store.getShortlist(projectId);
   return res.status(200).json({
     success: true,
+    project_id: projectId,
     count: shortlist.length,
     shortlist
   });
@@ -25,6 +45,7 @@ router.get('/', (req: Request, res: Response) => {
 router.post('/', async (req: Request, res: Response) => {
   try {
     const candidate: Candidate = req.body;
+    const projectId = (req.query.projectId as string) || candidate.project_id || 'default';
 
     if (!candidate || !candidate.id || !candidate.source_url) {
       return res.status(400).json({
@@ -32,12 +53,12 @@ router.post('/', async (req: Request, res: Response) => {
       });
     }
 
-    const saved = store.addToShortlist(candidate);
+    const saved = store.addToShortlist(candidate, projectId);
 
     if (req.body.auto_monitor !== false) {
       try {
         await parallelClient.monitorAdd(candidate.source_url, 'Price or license terms change');
-        store.addMonitoredClip(candidate, 'Price or availability change');
+        store.addMonitoredClip(saved, 'Price or availability change');
       } catch (err) {
         console.warn('[Shortlist] Could not auto-register monitor:', err);
       }
@@ -45,9 +66,10 @@ router.post('/', async (req: Request, res: Response) => {
 
     // Real-time broadcast to all connected Premiere Pro panels and web workspaces
     syncBroadcaster.broadcast('shortlist_added', {
+      project_id: projectId,
       candidate: saved,
-      total_count: store.getShortlist().length,
-      shortlist: store.getShortlist()
+      total_count: store.getShortlist(projectId).length,
+      shortlist: store.getShortlist(projectId)
     });
 
     return res.status(201).json({
@@ -65,18 +87,39 @@ router.post('/', async (req: Request, res: Response) => {
 });
 
 /**
+ * PATCH /api/shortlist/:id
+ * Update timecodes, LUT preset, or aspect ratio on a shortlisted clip
+ */
+router.patch('/:id', (req: Request, res: Response) => {
+  const { id } = req.params;
+  const projectId = (req.query.projectId as string) || req.body?.project_id || 'default';
+  const updated = store.updateShortlistItem(id, req.body || {}, projectId);
+  if (!updated) {
+    return res.status(404).json({ error: `Candidate ${id} not found in project ${projectId}` });
+  }
+  syncBroadcaster.broadcast('shortlist_updated', {
+    project_id: projectId,
+    candidate: updated,
+    shortlist: store.getShortlist(projectId)
+  });
+  return res.status(200).json({ success: true, candidate: updated });
+});
+
+/**
  * DELETE /api/shortlist/:id
  * Remove candidate from shortlist
  */
 router.delete('/:id', (req: Request, res: Response) => {
   const { id } = req.params;
-  const removed = store.removeFromShortlist(id);
+  const projectId = (req.query.projectId as string) || 'default';
+  const removed = store.removeFromShortlist(id, projectId);
 
   if (removed) {
     syncBroadcaster.broadcast('shortlist_removed', {
+      project_id: projectId,
       removed_id: id,
-      total_count: store.getShortlist().length,
-      shortlist: store.getShortlist()
+      total_count: store.getShortlist(projectId).length,
+      shortlist: store.getShortlist(projectId)
     });
 
     return res.status(200).json({
@@ -102,23 +145,29 @@ router.delete('/:id', (req: Request, res: Response) => {
  */
 router.all('/export', (req: Request, res: Response) => {
   const format = (req.query.format as string) || req.body?.format || 'json';
-  const shortlist = store.getShortlist();
+  const projectId = (req.query.projectId as string) || req.body?.projectId || 'default';
+  const shortlist = store.getShortlist(projectId);
 
   // 1. CMX 3600 EDL Export
   if (format === 'edl') {
     let edl = `TITLE: CINEVAULT_ARCHIVAL_SHORTLIST\nFCM: NON-DROP FRAME\n\n`;
+    let currentRecFrame = 86400; // 01:00:00:00 at 24fps
     shortlist.forEach((clip, idx) => {
       const eventNum = String(idx + 1).padStart(3, '0');
       const reel = `REEL${String(idx + 1).padStart(2, '0')}`;
       const tcIn = clip.timecode_in || '00:00:00:00';
-      const tcOut = clip.timecode_out || '00:01:00:00';
-      const recIn = `01:00:${String(idx * 30).padStart(2, '0')}:00`;
-      const recOut = `01:00:${String((idx + 1) * 30).padStart(2, '0')}:00`;
+      const tcOut = clip.timecode_out || '00:00:30:00';
+      const inFrames = smpteToFrames(tcIn, 24);
+      const outFrames = smpteToFrames(tcOut, 24);
+      const durFrames = outFrames > inFrames ? (outFrames - inFrames) : 720;
+      const recIn = framesToSmpte(currentRecFrame, 24);
+      const recOut = framesToSmpte(currentRecFrame + durFrames, 24);
+      currentRecFrame += durFrames;
 
       edl += `${eventNum}  ${reel}    V     C        ${tcIn} ${tcOut} ${recIn} ${recOut}\n`;
       edl += `* FROM CLIP NAME: ${clip.title}\n`;
       edl += `* SOURCE: ${clip.source_name} | RIGHTS: ${clip.license_scope || 'N/A'}\n`;
-      edl += `* LUT: ${(clip as any).lut_preset || 'Standard'} | ASPECT: ${(clip as any).aspect_ratio || '16:9'}\n`;
+      edl += `* LUT: ${clip.lut_preset || 'Standard'} | ASPECT: ${clip.aspect_ratio || '16:9'}\n`;
       edl += `* PD RISK: ${clip.pd_claim.toUpperCase()} | PRICE: ${clip.price || 'N/A'}\n`;
       edl += `* URL: ${clip.source_url}\n\n`;
     });
@@ -140,9 +189,12 @@ router.all('/export', (req: Request, res: Response) => {
     <event name="CineVault Archival Shortlist">
 `;
     shortlist.forEach((clip, idx) => {
-      fcpxml += `      <asset id="asset-${idx + 1}" name="${clip.title.replace(/[<&>]/g, '')}" src="${clip.source_url}" duration="2400/24s" format="r1">
+      const inF = smpteToFrames(clip.timecode_in || '00:00:00:00', 24);
+      const outF = smpteToFrames(clip.timecode_out || '00:00:30:00', 24);
+      const durF = outF > inF ? (outF - inF) : 720;
+      fcpxml += `      <asset id="asset-${idx + 1}" name="${clip.title.replace(/[<&>]/g, '')}" src="${clip.source_url}" start="${inF}/24s" duration="${durF}/24s" format="r1">
         <metadata>
-          <md key="com.apple.proapps.studio.comment" value="Source: ${clip.source_name} | LUT: ${(clip as any).lut_preset || 'Standard'} | Aspect: ${(clip as any).aspect_ratio || '16:9'} | Rights: ${clip.license_scope} | PD: ${clip.pd_claim.toUpperCase()}"/>
+          <md key="com.apple.proapps.studio.comment" value="Source: ${clip.source_name} | In: ${clip.timecode_in || '00:00:00:00'} | Out: ${clip.timecode_out || '00:00:30:00'} | LUT: ${clip.lut_preset || 'Standard'} | Aspect: ${clip.aspect_ratio || '16:9'} | Rights: ${clip.license_scope} | PD: ${clip.pd_claim.toUpperCase()}"/>
         </metadata>
       </asset>
 `;
@@ -156,37 +208,58 @@ router.all('/export', (req: Request, res: Response) => {
     return res.send(fcpxml);
   }
 
-  // 3. CSV Spreadsheet Export
+  // 3. Broadcast Archival Cue Sheet Export
+  if (format === 'cuesheet') {
+    const header = 'Cue_Number,Clip_Title,Repository,Source_URL,Timecode_In,Timecode_Out,Duration_Frames,Statutory_Basis,License_Fee,LUT_Preset\n';
+    const rows = shortlist.map((c, idx) => {
+      const tcIn = c.timecode_in || '00:00:00:00';
+      const tcOut = c.timecode_out || '00:00:30:00';
+      const inF = smpteToFrames(tcIn, 24);
+      const outF = smpteToFrames(tcOut, 24);
+      const durF = outF > inF ? (outF - inF) : 720;
+      return `"${idx + 1}","${c.title.replace(/"/g, '""')}","${c.source_name}","${c.source_url}","${tcIn}","${tcOut}","${durF}","${c.clearance_details?.copyright_status || c.pd_claim}","${c.price || '$0.00'}","${c.lut_preset || 'standard'}"`;
+    }).join('\n');
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', 'attachment; filename="cinevault_archival_cuesheet.csv"');
+    return res.send(header + rows);
+  }
+
+  // 4. CSV Spreadsheet Export
   if (format === 'csv') {
-    const header = 'ID,Title,Source,URL,Price,License,PD_Claim,Resolution,Era,Color,LUT_Preset,Aspect_Ratio,Relevance,Provenance,E&O_Rating\n';
+    const header = 'ID,Title,Source,URL,Price,License,PD_Claim,Resolution,Era,Color,LUT_Preset,Aspect_Ratio,Timecode_In,Timecode_Out,Relevance,Provenance,E&O_Rating\n';
     const rows = shortlist.map(c => 
-      `"${c.id}","${c.title.replace(/"/g, '""')}","${c.source_name}","${c.source_url}","${c.price || ''}","${c.license_scope || ''}","${c.pd_claim}","${c.resolution || ''}","${c.era || ''}","${c.color_profile || ''}","${(c as any).lut_preset || 'Standard'}","${(c as any).aspect_ratio || '16:9'}","${c.relevance_score}","${c.clearance_details?.provenance || ''}","${c.clearance_details?.eo_risk_rating || ''}"`
+      `"${c.id}","${c.title.replace(/"/g, '""')}","${c.source_name}","${c.source_url}","${c.price || ''}","${c.license_scope || ''}","${c.pd_claim}","${c.resolution || ''}","${c.era || ''}","${c.color_profile || ''}","${c.lut_preset || 'Standard'}","${c.aspect_ratio || '16:9'}","${c.timecode_in || '00:00:00:00'}","${c.timecode_out || '00:00:30:00'}","${c.relevance_score}","${c.clearance_details?.provenance || ''}","${c.clearance_details?.eo_risk_rating || ''}"`
     ).join('\n');
     res.setHeader('Content-Type', 'text/csv');
     res.setHeader('Content-Disposition', 'attachment; filename="cinevault_shortlist.csv"');
     return res.send(header + rows);
   }
 
-  // 4. Adobe Premiere Pro XML Export
+  // 5. Adobe Premiere Pro XML Export
   if (format === 'premiere_xml' || format === 'xml') {
     let xml = `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE xmeml>
 <xmeml version="4">
   <project>
-    <name>CineVault Shortlist</name>
+    <name>CineVault Shortlist (${projectId})</name>
     <children>
       <bin>
         <name>CineVault Archival Candidates</name>
         <children>
 `;
     shortlist.forEach((clip, idx) => {
+      const inF = smpteToFrames(clip.timecode_in || '00:00:00:00', 24);
+      const outF = smpteToFrames(clip.timecode_out || '00:00:30:00', 24);
+      const durF = outF > inF ? (outF - inF) : 1440;
       xml += `          <clip id="clip-${idx + 1}">
             <name>${clip.title.replace(/[<&>]/g, '')}</name>
-            <duration>1440</duration>
+            <duration>${durF}</duration>
+            <in>${inF}</in>
+            <out>${outF}</out>
             <rate><timebase>24</timebase></rate>
             <comments>
-              <mastercomment1>Source: ${clip.source_name} | LUT: ${(clip as any).lut_preset || 'Standard'}</mastercomment1>
-              <mastercomment2>Aspect: ${(clip as any).aspect_ratio || '16:9'} | In: ${clip.timecode_in || '00:00:15:00'} Out: ${clip.timecode_out || '00:01:00:00'}</mastercomment2>
+              <mastercomment1>Source: ${clip.source_name} | LUT: ${clip.lut_preset || 'Standard'}</mastercomment1>
+              <mastercomment2>Aspect: ${clip.aspect_ratio || '16:9'} | In: ${clip.timecode_in || '00:00:00:00'} Out: ${clip.timecode_out || '00:00:30:00'}</mastercomment2>
               <mastercomment3>Price: ${clip.price || 'N/A'} | Rights: ${clip.license_scope || 'N/A'} | PD: ${clip.pd_claim.toUpperCase()}</mastercomment3>
               <mastercomment4>URL: ${clip.source_url}</mastercomment4>
             </comments>

@@ -1,20 +1,33 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
-import { ArchivalCandidate } from '@/lib/types';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { ArchivalCandidate, VideoIntelligenceResult } from '@/lib/types';
+import { analyzeVideoIntelligence } from '@/lib/api';
 import { 
   Cancel01Icon, 
   PlayIcon, 
   SparklesIcon, 
   Download01Icon, 
   CheckmarkCircle02Icon,
-  Activity01Icon
+  Activity01Icon,
+  CpuIcon
 } from 'hugeicons-react';
 
 interface Props {
   candidate: ArchivalCandidate | null;
   onClose: () => void;
   onAddToShortlist: (candidate: ArchivalCandidate) => void;
+}
+
+function secondsToSmpte(seconds: number, fps: number = 24): string {
+  const safe = Math.max(0, seconds);
+  const totalFrames = Math.floor(safe * fps);
+  const ff = totalFrames % fps;
+  const totalSec = Math.floor(totalFrames / fps);
+  const ss = totalSec % 60;
+  const mm = Math.floor(totalSec / 60) % 60;
+  const hh = Math.floor(totalSec / 3600);
+  return [hh, mm, ss, ff].map(n => String(n).padStart(2, '0')).join(':');
 }
 
 const RELIABLE_STREAMS = [
@@ -31,9 +44,14 @@ export default function VideoPlayerModal({ candidate, onClose, onAddToShortlist 
   const [show4kComparison, setShow4kComparison] = useState(false);
   const [sliderPos, setSliderPos] = useState(50);
   const [added, setAdded] = useState(false);
-  const [tcIn, setTcIn] = useState('00:00:15:00');
-  const [tcOut, setTcOut] = useState('00:01:00:00');
+  const [playheadSec, setPlayheadSec] = useState(0);
+  const [tcIn, setTcIn] = useState('00:00:00:00');
+  const [tcOut, setTcOut] = useState('00:00:30:00');
   
+  // Video Intelligence State
+  const [intelLoading, setIntelLoading] = useState(false);
+  const [intelData, setIntelData] = useState<VideoIntelligenceResult | null>(null);
+
   // Stream Resiliency State
   const [videoSrc, setVideoSrc] = useState<string>('');
   const [streamHealed, setStreamHealed] = useState(false);
@@ -56,9 +74,59 @@ export default function VideoPlayerModal({ candidate, onClose, onAddToShortlist 
       setVideoSrc(candidate.preview_video_url || RELIABLE_STREAMS[0]);
       setStreamHealed(false);
       setUseEmbed(false);
+      setPlayheadSec(0);
+      setTcIn(candidate.timecode_in || '00:00:00:00');
+      setTcOut(candidate.timecode_out || '00:00:30:00');
+      setIntelData(null);
       fallbackIndexRef.current = 0;
     }
   }, [candidate]);
+
+  const markIn = useCallback(() => {
+    const t = videoRef.current ? videoRef.current.currentTime : playheadSec;
+    setTcIn(secondsToSmpte(t));
+  }, [playheadSec]);
+
+  const markOut = useCallback(() => {
+    const t = videoRef.current ? videoRef.current.currentTime : playheadSec;
+    setTcOut(secondsToSmpte(t));
+  }, [playheadSec]);
+
+  // NLE Keyboard Shuttle (Space, I, O, J, K, L, Esc)
+  useEffect(() => {
+    if (!candidate) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      const key = e.key.toLowerCase();
+      if (key === 'escape') {
+        onClose();
+      } else if (key === 'i') {
+        e.preventDefault();
+        markIn();
+      } else if (key === 'o') {
+        e.preventDefault();
+        markOut();
+      } else if (key === ' ' && videoRef.current) {
+        e.preventDefault();
+        if (videoRef.current.paused) videoRef.current.play();
+        else videoRef.current.pause();
+      } else if (key === 'j' && videoRef.current) {
+        e.preventDefault();
+        videoRef.current.currentTime = Math.max(0, videoRef.current.currentTime - 2);
+      } else if (key === 'k' && videoRef.current) {
+        e.preventDefault();
+        videoRef.current.pause();
+        videoRef.current.playbackRate = 1;
+      } else if (key === 'l' && videoRef.current) {
+        e.preventDefault();
+        videoRef.current.play();
+        videoRef.current.playbackRate = videoRef.current.playbackRate === 2 ? 1 : 2;
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [candidate, onClose, markIn, markOut]);
 
   if (!candidate) return null;
 
@@ -71,9 +139,27 @@ export default function VideoPlayerModal({ candidate, onClose, onAddToShortlist 
   };
 
   const handleAdd = () => {
-    onAddToShortlist(candidate);
+    onAddToShortlist({
+      ...candidate,
+      timecode_in: tcIn,
+      timecode_out: tcOut,
+      lut_preset: lut,
+      aspect_ratio: aspect
+    });
     setAdded(true);
     setTimeout(() => setAdded(false), 2500);
+  };
+
+  const handleAnalyzeShot = async () => {
+    setIntelLoading(true);
+    try {
+      const res = await analyzeVideoIntelligence(candidate);
+      setIntelData(res);
+    } catch (err) {
+      console.warn('[Viewfinder] Video intelligence failed:', err);
+    } finally {
+      setIntelLoading(false);
+    }
   };
 
   const handleExportLut = () => {
@@ -167,6 +253,16 @@ export default function VideoPlayerModal({ candidate, onClose, onAddToShortlist 
               <span>A/B Restorer</span>
             </button>
 
+            <button
+              onClick={handleAnalyzeShot}
+              disabled={intelLoading}
+              className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-[11px] font-medium transition ${intelData ? 'bg-emerald-600 text-white' : 'border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'} disabled:opacity-50`}
+              title="Run Google Cloud Video Intelligence shot boundary & OCR analysis"
+            >
+              <CpuIcon size={12} />
+              <span>{intelLoading ? 'Analyzing...' : intelData ? 'Shot Analyzed' : 'Analyze Shot'}</span>
+            </button>
+
             {archiveId && (
               <button
                 onClick={() => setUseEmbed(!useEmbed)}
@@ -197,6 +293,7 @@ export default function VideoPlayerModal({ candidate, onClose, onAddToShortlist 
               controls
               playsInline
               autoPlay
+              onTimeUpdate={(e) => setPlayheadSec(e.currentTarget.currentTime)}
               onError={handleVideoError}
               className="w-full h-full object-contain max-h-[440px]"
             />
@@ -233,12 +330,63 @@ export default function VideoPlayerModal({ candidate, onClose, onAddToShortlist 
           )}
         </div>
 
+        {/* Video Intelligence Analysis Drawer */}
+        {intelData && (
+          <div className="mt-3 rounded-xl border border-emerald-500/25 bg-black/40 p-3 text-[11px] font-mono text-slate-300">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-2 mb-2">
+              <span className="text-emerald-400 font-semibold uppercase tracking-wider">
+                {intelData.gcp_service} &bull; {intelData.latency_ms}ms
+              </span>
+              <span className="text-slate-400">
+                {intelData.telecine_analysis.film_gauge} &bull; {intelData.telecine_analysis.aspect_ratio}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <div className="text-[10px] text-slate-400 uppercase mb-1">Detected Shot Boundaries</div>
+                <div className="space-y-1">
+                  {intelData.shots.map(s => (
+                    <div key={s.shot_number} className="flex items-center justify-between rounded bg-white/[0.04] px-2 py-1">
+                      <span>Shot #{s.shot_number} ({s.camera_motion})</span>
+                      <span className="text-orange-400">{s.start_timecode} &rarr; {s.end_timecode}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <div className="text-[10px] text-slate-400 uppercase mb-1">Optical Slate / Intertitle OCR</div>
+                <div className="space-y-1">
+                  {intelData.ocr_intertitles.map((ocr, i) => (
+                    <div key={i} className="flex items-center justify-between rounded bg-white/[0.04] px-2 py-1 gap-2">
+                      <span className="truncate text-white">&ldquo;{ocr.detected_text}&rdquo;</span>
+                      <span className="text-sky-400 shrink-0">{ocr.timecode}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* SMPTE In/Out Trimmer Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-3 mt-3 text-xs">
-          <div className="flex items-center gap-2 font-mono text-[11px]">
-            <span className="rounded bg-white/5 px-2 py-1 text-slate-400">PLAYHEAD: <strong className="text-white">00:00:15:00</strong></span>
-            <span className="rounded bg-white/5 px-2 py-1 text-slate-300 border border-white/[0.06]">IN: <strong className="text-orange-400">{tcIn}</strong></span>
-            <span className="rounded bg-white/5 px-2 py-1 text-slate-300 border border-white/[0.06]">OUT: <strong className="text-orange-400">{tcOut}</strong></span>
+          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+            <span className="rounded bg-white/5 px-2 py-1 text-slate-400">PLAYHEAD: <strong className="text-white">{secondsToSmpte(playheadSec)}</strong></span>
+            <button
+              onClick={markIn}
+              className="rounded bg-white/5 px-2 py-1 text-slate-300 border border-white/[0.08] hover:border-orange-500/50 hover:text-white transition"
+              title="Set In point at current playhead (Shortcut: I)"
+            >
+              Mark In [I]: <strong className="text-orange-400">{tcIn}</strong>
+            </button>
+            <button
+              onClick={markOut}
+              className="rounded bg-white/5 px-2 py-1 text-slate-300 border border-white/[0.08] hover:border-orange-500/50 hover:text-white transition"
+              title="Set Out point at current playhead (Shortcut: O)"
+            >
+              Mark Out [O]: <strong className="text-orange-400">{tcOut}</strong>
+            </button>
+            <span className="hidden sm:inline text-[10px] text-slate-500">J/K/L Shuttle &bull; Space Play</span>
           </div>
 
           <div className="flex items-center gap-2">

@@ -14,7 +14,7 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const clerkPubKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || 'pk_test_Y29tcGFjdC1kZWVyLTg5LmNsZXJrLmFjY291bnRzLmRldiQ';
+  const clerkPubKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || 'pk_test_ZmFpci10dXJrZXktNTAyNy5jbGVyay5hY2NvdW50cy5kZXYk';
 
   return (
     <ClerkProvider publishableKey={clerkPubKey}>
@@ -37,7 +37,7 @@ export default function RootLayout({
             }}
           />
         </head>
-        <body className="bg-[#0b0c0e] text-slate-100 antialiased min-h-screen flex flex-col font-sans selection:bg-orange-500/20 selection:text-orange-200">
+        <body className="bg-slate-50 dark:bg-[#0b0c0e] text-slate-900 dark:text-slate-100 antialiased min-h-screen flex flex-col font-sans transition-colors duration-150">
           <Header />
           <div className="flex-1">
             {children}

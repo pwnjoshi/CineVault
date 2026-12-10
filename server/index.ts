@@ -35,6 +35,9 @@ import audioToTimelineRouter from './routes/audio-to-timeline';
 import videoIntelligenceRouter from './routes/video-intelligence';
 import lutGeneratorRouter from './routes/lut-generator';
 import licensingRouter from './routes/licensing';
+import projectsRouter from './routes/projects';
+import mcpRouter from './routes/mcp';
+import copilotRouter from './routes/copilot';
 import { globalApiLimiter, searchOrchestrationLimiter, mutationLimiter } from './rate-limiter';
 
 const app = express();
@@ -51,8 +54,8 @@ app.use((req, res, next) => {
 
 if (process.env.CLERK_SECRET_KEY && process.env.CLERK_PUBLISHABLE_KEY && process.env.CLERK_PUBLISHABLE_KEY.startsWith('pk_')) {
   try {
-    app.use(clerkMiddleware());
-    console.log('[Auth] Clerk Middleware successfully attached');
+    app.use('/api', clerkMiddleware());
+    console.log('[Auth] Clerk Middleware successfully attached to /api');
   } catch (err) {
     console.warn('[Auth] Clerk Middleware initialization skipped:', err);
   }
@@ -95,6 +98,9 @@ app.use('/api/lut-generator', lutGeneratorRouter);
 app.use('/api/licensing', mutationLimiter, licensingRouter);
 app.use('/api/image-search', searchOrchestrationLimiter, imageSearchRouter);
 app.use('/api/legal-certificate', certificateRouter);
+app.use('/api/projects', mutationLimiter, projectsRouter);
+app.use('/api/mcp', mcpRouter);
+app.use('/api/copilot', searchOrchestrationLimiter, copilotRouter);
 app.use('/api/shortlist', mutationLimiter, shortlistRouter);
 app.use('/api/monitor', mutationLimiter, monitorRouter);
 app.use('/api/samples', sampleDataRouter);

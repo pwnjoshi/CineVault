@@ -66,16 +66,6 @@ function initPanel() {
 
   if (importAllBtn) importAllBtn.addEventListener('click', importAllClipsToBin);
 
-  // Perform initial search on launch so panel is immediately populated
-  performPanelSearch();
-}
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initPanel);
-} else {
-  initPanel();
-}
-
   if (exportXmlBtn) {
     exportXmlBtn.addEventListener('click', () => {
       window.open(`${getApiBaseUrl()}/api/shortlist/export?format=xml`, '_blank');
@@ -118,14 +108,18 @@ if (document.readyState === 'loading') {
     });
   }
 
-  // Auto-search on launch
-  if (panelSearchInput && panelSearchInput.value) {
-    performPanelSearch();
-  }
+  // Perform initial search on launch so panel is immediately populated
+  performPanelSearch();
 
   // Initialize Real-Time Live Sync with Web Studio & Premiere
   initLiveSyncChannel();
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initPanel);
+} else {
+  initPanel();
+}
 
 function initLiveSyncChannel() {
   try {

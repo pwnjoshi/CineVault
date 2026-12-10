@@ -1,4 +1,5 @@
 import fetch from 'node-fetch';
+import { INSTITUTIONAL_VAULTS, searchCuratedLibrary } from './library-catalog';
 
 export interface ParallelSearchResultItem {
   title: string;
@@ -70,24 +71,9 @@ export class ParallelClient {
       hasKey: this.hasLiveKey,
       baseUrl: PARALLEL_BASE_URL,
       keyMask: this.hasLiveKey ? `${this.apiKey.substring(0, 4)}...${this.apiKey.substring(this.apiKey.length - 4)}` : 'none',
-      connectedRepositoriesCount: 15,
-      repositories: [
-        'National Archives and Records Administration (NARA)',
-        'Library of Congress (LOC)',
-        'NASA Media & Spaceflight Archive',
-        'Prelinger Archives & FedFlix Collection',
-        'British Film Institute (BFI Archive)',
-        'INA (Institut National de l\'Audiovisuel France)',
-        'UCLA Film & Television Archive (Hearst Metrotone)',
-        'European Film Gateway (EFG / Europeana)',
-        'Smithsonian Institution Audiovisual Archives',
-        'Imperial War Museums Film Archive (IWM)',
-        'National Film Board of Canada (NFB / ONF)',
-        'Australian National Film and Sound Archive (NFSA)',
-        'Swedish Film Institute Archival Vault (Filmarkivet)',
-        'US National Library of Medicine Historical Film Vault (NLM)',
-        'Danish Film Institute Nitrate Restoration Vault (DFI)'
-      ]
+      connectedRepositoriesCount: INSTITUTIONAL_VAULTS.length,
+      repositories: INSTITUTIONAL_VAULTS.map(v => v.name),
+      vaults: INSTITUTIONAL_VAULTS
     };
   }
 
@@ -174,14 +160,15 @@ export class ParallelClient {
       }
     }
 
-    // 2. Query 9 Institutional Repositories Concurrently in Parallel
-    const allCandidates: ParallelSearchResultItem[] = [];
+    // 2. Query 10+ Institutional & Open-Media Repositories Concurrently in Parallel + Curated Library
+    const allCandidates: ParallelSearchResultItem[] = [...searchCuratedLibrary(objective)];
 
-    const [locRes, naraRes, nasaRes, iaRes, bfiRes, inaRes, uclaRes, efgRes, smithRes] = await Promise.allSettled([
+    const [locRes, naraRes, nasaRes, iaRes, wikiRes, bfiRes, inaRes, uclaRes, efgRes, smithRes] = await Promise.allSettled([
       this.searchLocLive(objective),
       this.searchNaraLive(objective),
       this.searchNasaLive(objective),
       this.searchInternetArchiveCurated(objective),
+      this.searchWikimediaCommonsLive(objective),
       this.searchBfiLive(objective),
       this.searchInaLive(objective),
       this.searchUclaLive(objective),
@@ -193,6 +180,7 @@ export class ParallelClient {
     if (naraRes.status === 'fulfilled') allCandidates.push(...naraRes.value);
     if (nasaRes.status === 'fulfilled') allCandidates.push(...nasaRes.value);
     if (iaRes.status === 'fulfilled') allCandidates.push(...iaRes.value);
+    if (wikiRes.status === 'fulfilled') allCandidates.push(...wikiRes.value);
     if (bfiRes.status === 'fulfilled') allCandidates.push(...bfiRes.value);
     if (inaRes.status === 'fulfilled') allCandidates.push(...inaRes.value);
     if (uclaRes.status === 'fulfilled') allCandidates.push(...uclaRes.value);
@@ -215,7 +203,7 @@ export class ParallelClient {
       uniqueResults.sort((a, b) => (b.score || 0) - (a.score || 0));
 
       return {
-        results: uniqueResults.slice(0, 10),
+        results: uniqueResults.slice(0, 15),
         query_breakdown: queries,
         total_results: uniqueResults.length,
         provider: 'parallel_live'
@@ -432,8 +420,8 @@ export class ParallelClient {
       if (cleanWords.length === 0) return [];
       const textQuery = cleanWords.join(' AND ');
 
-      const curatedCollections = '(collection:(prelinger OR fedflix OR us_national_archives OR library_of_congress OR universal_newsreels))';
-      const iaUrl = `https://archive.org/advancedsearch.php?q=(${encodeURIComponent(textQuery)})+AND+${encodeURIComponent(curatedCollections)}+AND+mediatype:movies&fl[]=identifier,title,description,year,collection&sort[]=downloads+desc&rows=3&page=1&output=json`;
+      const curatedCollections = '(collection:(prelinger OR fedflix OR us_national_archives OR library_of_congress OR universal_newsreels OR nasa OR silent_films OR stock_footage OR newsandpublicaffairs))';
+      const iaUrl = `https://archive.org/advancedsearch.php?q=(${encodeURIComponent(textQuery)})+AND+${encodeURIComponent(curatedCollections)}+AND+mediatype:movies&fl[]=identifier,title,description,year,collection&sort[]=downloads+desc&rows=5&page=1&output=json`;
 
       const res = await fetch(iaUrl, { timeout: 5000 });
       if (!res.ok) return [];
@@ -463,6 +451,48 @@ export class ParallelClient {
           preview_video_url: realVideo,
           era,
           color_profile: parseInt(yearStr, 10) < 1965 ? 'Monochrome (B&W)' : 'Technicolor'
+        });
+      }
+      return results;
+    } catch {
+      return [];
+    }
+  }
+
+  /**
+   * Repository Gateway 4b: Wikimedia Commons Moving Images (Live MediaWiki API)
+   */
+  private async searchWikimediaCommonsLive(query: string): Promise<ParallelSearchResultItem[]> {
+    try {
+      const cleanWords = query
+        .replace(/[^\w\s]/gi, ' ')
+        .split(/\s+/)
+        .filter(w => w.length > 2)
+        .slice(0, 4)
+        .join(' ');
+      if (!cleanWords) return [];
+
+      const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(cleanWords + ' filetype:video')}&gsrlimit=4&prop=videoinfo|imageinfo&iiprop=url|mime|thumburl&iiurlwidth=640&format=json&origin=*`;
+      const res = await fetch(apiUrl, { timeout: 4500 });
+      if (!res.ok) return [];
+      const json = await res.json() as any;
+      const pages = Object.values(json.query?.pages || {}) as any[];
+      const results: ParallelSearchResultItem[] = [];
+
+      for (const p of pages) {
+        const info = (p.videoinfo && p.videoinfo[0]) || (p.imageinfo && p.imageinfo[0]);
+        if (!info || !info.url) continue;
+        const title = String(p.title || 'Wikimedia Archival Video').replace(/^File:/, '').replace(/\.\w+$/, '');
+        results.push({
+          title: title.length > 85 ? title.substring(0, 85) + '...' : title,
+          url: info.descriptionurl || `https://commons.wikimedia.org/wiki/${encodeURIComponent(p.title)}`,
+          excerpt: `Open-license moving image record from Wikimedia Commons (${info.mime || 'video'}).`,
+          score: 0.90,
+          source: 'Wikimedia Commons Moving Images',
+          thumbnail: info.thumburl || 'https://archive.org/services/img/Doctorin1946',
+          preview_video_url: info.url,
+          era: 'Archival',
+          color_profile: 'Archival Master'
         });
       }
       return results;

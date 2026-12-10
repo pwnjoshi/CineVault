@@ -5,7 +5,7 @@ const router = Router();
 
 router.post('/', async (req: Request, res: Response) => {
   try {
-    const { script_text } = req.body;
+    const script_text = req.body?.script_text || req.body?.screenplay_excerpt;
     if (!script_text || typeof script_text !== 'string' || script_text.trim().length < 5) {
       return res.status(400).json({ error: 'script_text is required.' });
     }

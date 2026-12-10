@@ -1,4 +1,603 @@
 {
+  "projects": [
+    {
+      "id": "default",
+      "name": "Main Production Bin",
+      "client": "Studio Master",
+      "frame_rate": 24,
+      "created_at": "2026-12-10T16:24:21.066Z",
+      "updated_at": "2026-12-10T19:53:56.584Z"
+    }
+  ],
+  "projectShortlists": {
+    "default": [
+      {
+        "id": "cand-30j7av-2",
+        "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+        "source_name": "UCLA Film & Television Archive",
+        "source_url": "https://archive.org/details/DuckandC1951",
+        "thumbnail_url": "https://archive.org/services/img/DuckandC1951",
+        "preview_video_url": "https://archive.org/download/DuckandC1951/DuckandC1951.ia.mp4",
+        "price": "$0.00 (Public Domain)",
+        "price_numeric": 0,
+        "license_scope": "Public Domain Mark 1.0 (Free Unrestricted Use)",
+        "resolution": "1080p 24fps (16mm / 35mm Telecine Scan)",
+        "color_profile": "Nitrate 35mm B&W",
+        "era": "1930s-1960s",
+        "duration": "03:42",
+        "timecode_in": "00:01:14:00",
+        "timecode_out": "00:01:45:12",
+        "pd_claim": "verified",
+        "relevance_score": 0.94,
+        "notes": "UCLA Film & Television Archive 35mm nitrate restoration of historic Hearst Metrotone newsreel series.",
+        "clearance_details": {
+          "provenance": "Archival repository: UCLA Film & Television Archive",
+          "copyright_status": "Statutory Public Domain",
+          "eo_risk_rating": "LOW (Statutory Public Domain)",
+          "commercial_readiness": "100% Cleared for Worldwide Theatrical & Streaming"
+        },
+        "monitored": true,
+        "saved_at": "2026-08-28T16:28:51.425Z"
+      },
+      {
+        "id": "cand-pwspl7-2",
+        "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+        "source_name": "UCLA Film & Television Archive",
+        "source_url": "https://archive.org/details/DuckandC1951",
+        "thumbnail_url": "https://archive.org/services/img/DuckandC1951",
+        "preview_video_url": "https://archive.org/download/DuckandC1951/DuckandC1951.ia.mp4",
+        "price": "$0.00 (Public Domain)",
+        "price_numeric": 0,
+        "license_scope": "Public Domain Mark 1.0 (Free Unrestricted Use)",
+        "resolution": "1080p 24fps (16mm / 35mm Telecine Scan)",
+        "color_profile": "Nitrate 35mm B&W",
+        "era": "1930s-1960s",
+        "duration": "03:42",
+        "timecode_in": "00:01:14:00",
+        "timecode_out": "00:01:45:12",
+        "pd_claim": "verified",
+        "relevance_score": 0.94,
+        "notes": "UCLA Film & Television Archive 35mm nitrate restoration of historic Hearst Metrotone newsreel series.",
+        "clearance_details": {
+          "provenance": "Archival repository: UCLA Film & Television Archive",
+          "copyright_status": "Statutory Public Domain",
+          "eo_risk_rating": "LOW (Statutory Public Domain)",
+          "commercial_readiness": "100% Cleared for Worldwide Theatrical & Streaming"
+        },
+        "monitored": true,
+        "saved_at": "2026-08-28T16:31:40.152Z"
+      },
+      {
+        "id": "cand-9x0hqr-2",
+        "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+        "source_name": "UCLA Film & Television Archive",
+        "source_url": "https://archive.org/details/DuckandC1951",
+        "thumbnail_url": "https://archive.org/services/img/DuckandC1951",
+        "preview_video_url": "https://archive.org/download/DuckandC1951/DuckandC1951.ia.mp4",
+        "price": "$0.00 (Public Domain)",
+        "price_numeric": 0,
+        "license_scope": "Public Domain Mark 1.0 (Free Unrestricted Use)",
+        "resolution": "1080p 24fps (16mm / 35mm Telecine Scan)",
+        "color_profile": "Nitrate 35mm B&W",
+        "era": "1930s-1960s",
+        "duration": "03:42",
+        "timecode_in": "00:01:14:00",
+        "timecode_out": "00:01:45:12",
+        "pd_claim": "verified",
+        "relevance_score": 0.94,
+        "notes": "UCLA Film & Television Archive 35mm nitrate restoration of historic Hearst Metrotone newsreel series.",
+        "clearance_details": {
+          "provenance": "Archival repository: UCLA Film & Television Archive",
+          "copyright_status": "Statutory Public Domain",
+          "eo_risk_rating": "LOW (Statutory Public Domain)",
+          "commercial_readiness": "100% Cleared for Worldwide Theatrical & Streaming"
+        },
+        "monitored": true,
+        "saved_at": "2026-08-28T16:43:58.465Z"
+      },
+      {
+        "id": "cand-jiwa5b-2",
+        "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+        "source_name": "UCLA Film & Television Archive",
+        "source_url": "https://archive.org/details/DuckandC1951",
+        "thumbnail_url": "https://archive.org/services/img/DuckandC1951",
+        "preview_video_url": "https://archive.org/download/DuckandC1951/DuckandC1951.ia.mp4",
+        "price": "$0.00 (Public Domain)",
+        "price_numeric": 0,
+        "license_scope": "Public Domain Mark 1.0 (Free Unrestricted Use)",
+        "resolution": "1080p 24fps (16mm / 35mm Telecine Scan)",
+        "color_profile": "Nitrate 35mm B&W",
+        "era": "1930s-1960s",
+        "duration": "03:42",
+        "timecode_in": "00:01:14:00",
+        "timecode_out": "00:01:45:12",
+        "pd_claim": "verified",
+        "relevance_score": 0.94,
+        "notes": "UCLA Film & Television Archive 35mm nitrate restoration of historic Hearst Metrotone newsreel series.",
+        "clearance_details": {
+          "provenance": "Archival repository: UCLA Film & Television Archive",
+          "copyright_status": "Statutory Public Domain",
+          "eo_risk_rating": "LOW (Statutory Public Domain)",
+          "commercial_readiness": "100% Cleared for Worldwide Theatrical & Streaming"
+        },
+        "monitored": true,
+        "saved_at": "2026-08-28T17:12:30.764Z"
+      },
+      {
+        "id": "cand-l57n5o-2",
+        "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+        "source_name": "UCLA Film & Television Archive",
+        "source_url": "https://archive.org/details/DuckandC1951",
+        "thumbnail_url": "https://archive.org/services/img/DuckandC1951",
+        "preview_video_url": "https://archive.org/download/DuckandC1951/DuckandC1951.ia.mp4",
+        "price": "$0.00 (Public Domain)",
+        "price_numeric": 0,
+        "license_scope": "Public Domain Mark 1.0 (Free Unrestricted Use)",
+        "resolution": "1080p 24fps (16mm / 35mm Telecine Scan)",
+        "color_profile": "Nitrate 35mm B&W",
+        "era": "1930s-1960s",
+        "duration": "03:42",
+        "timecode_in": "00:01:14:00",
+        "timecode_out": "00:01:45:12",
+        "pd_claim": "verified",
+        "relevance_score": 0.94,
+        "notes": "UCLA Film & Television Archive 35mm nitrate restoration of historic Hearst Metrotone newsreel series.",
+        "clearance_details": {
+          "provenance": "Archival repository: UCLA Film & Television Archive",
+          "copyright_status": "Statutory Public Domain",
+          "eo_risk_rating": "LOW (Statutory Public Domain)",
+          "commercial_readiness": "100% Cleared for Worldwide Theatrical & Streaming"
+        },
+        "monitored": true,
+        "saved_at": "2026-08-28T17:25:45.018Z"
+      },
+      {
+        "id": "cand-lgvkaz-2",
+        "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+        "source_name": "UCLA Film & Television Archive",
+        "source_url": "https://archive.org/details/DuckandC1951",
+        "thumbnail_url": "https://archive.org/services/img/DuckandC1951",
+        "preview_video_url": "https://archive.org/download/DuckandC1951/DuckandC1951.ia.mp4",
+        "price": "$0.00 (Public Domain)",
+        "price_numeric": 0,
+        "license_scope": "Public Domain Mark 1.0 (Free Unrestricted Use)",
+        "resolution": "1080p 24fps (16mm / 35mm Telecine Scan)",
+        "color_profile": "Nitrate 35mm B&W",
+        "era": "1930s-1960s",
+        "duration": "03:42",
+        "timecode_in": "00:01:14:00",
+        "timecode_out": "00:01:45:12",
+        "pd_claim": "verified",
+        "relevance_score": 0.94,
+        "notes": "UCLA Film & Television Archive 35mm nitrate restoration of historic Hearst Metrotone newsreel series.",
+        "clearance_details": {
+          "provenance": "Archival repository: UCLA Film & Television Archive",
+          "copyright_status": "Statutory Public Domain",
+          "eo_risk_rating": "LOW (Statutory Public Domain)",
+          "commercial_readiness": "100% Cleared for Worldwide Theatrical & Streaming"
+        },
+        "monitored": true,
+        "saved_at": "2026-08-28T17:33:23.405Z"
+      },
+      {
+        "id": "cand-6vyh4a-2",
+        "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+        "source_name": "UCLA Film & Television Archive",
+        "source_url": "https://archive.org/details/DuckandC1951",
+        "thumbnail_url": "https://archive.org/services/img/DuckandC1951",
+        "preview_video_url": "https://archive.org/download/DuckandC1951/DuckandC1951.ia.mp4",
+        "price": "$0.00 (Public Domain)",
+        "price_numeric": 0,
+        "license_scope": "Public Domain Mark 1.0 (Free Unrestricted Use)",
+        "resolution": "1080p 24fps (16mm / 35mm Telecine Scan)",
+        "color_profile": "Nitrate 35mm B&W",
+        "era": "1930s-1960s",
+        "duration": "03:42",
+        "timecode_in": "00:01:14:00",
+        "timecode_out": "00:01:45:12",
+        "pd_claim": "verified",
+        "relevance_score": 0.94,
+        "notes": "UCLA Film & Television Archive 35mm nitrate restoration of historic Hearst Metrotone newsreel series.",
+        "clearance_details": {
+          "provenance": "Archival repository: UCLA Film & Television Archive",
+          "copyright_status": "Statutory Public Domain",
+          "eo_risk_rating": "LOW (Statutory Public Domain)",
+          "commercial_readiness": "100% Cleared for Worldwide Theatrical & Streaming"
+        },
+        "monitored": true,
+        "saved_at": "2026-09-09T15:22:39.380Z"
+      },
+      {
+        "id": "cand-w06qd5-2",
+        "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+        "source_name": "UCLA Film & Television Archive",
+        "source_url": "https://archive.org/details/DuckandC1951",
+        "thumbnail_url": "https://archive.org/services/img/DuckandC1951",
+        "preview_video_url": "https://archive.org/download/DuckandC1951/DuckandC1951.ia.mp4",
+        "price": "$0.00 (Public Domain)",
+        "price_numeric": 0,
+        "license_scope": "Public Domain Mark 1.0 (Free Unrestricted Use)",
+        "resolution": "1080p 24fps (16mm / 35mm Telecine Scan)",
+        "color_profile": "Nitrate 35mm B&W",
+        "era": "1930s-1960s",
+        "duration": "03:42",
+        "timecode_in": "00:01:14:00",
+        "timecode_out": "00:01:45:12",
+        "pd_claim": "verified",
+        "relevance_score": 0.94,
+        "notes": "UCLA Film & Television Archive 35mm nitrate restoration of historic Hearst Metrotone newsreel series.",
+        "clearance_details": {
+          "provenance": "Archival repository: UCLA Film & Television Archive",
+          "copyright_status": "Statutory Public Domain",
+          "eo_risk_rating": "LOW (Statutory Public Domain)",
+          "commercial_readiness": "100% Cleared for Worldwide Theatrical & Streaming"
+        },
+        "monitored": true,
+        "saved_at": "2026-09-09T16:26:52.314Z"
+      },
+      {
+        "id": "cand-a6l37h-2",
+        "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+        "source_name": "UCLA Film & Television Archive",
+        "source_url": "https://archive.org/details/DuckandC1951",
+        "thumbnail_url": "https://archive.org/services/img/DuckandC1951",
+        "preview_video_url": "https://archive.org/download/DuckandC1951/DuckandC1951.ia.mp4",
+        "price": "$0.00 (Public Domain)",
+        "price_numeric": 0,
+        "license_scope": "Public Domain Mark 1.0 (Free Unrestricted Use)",
+        "resolution": "1080p 24fps (16mm / 35mm Telecine Scan)",
+        "color_profile": "Nitrate 35mm B&W",
+        "era": "1930s-1960s",
+        "duration": "03:42",
+        "timecode_in": "00:01:14:00",
+        "timecode_out": "00:01:45:12",
+        "pd_claim": "verified",
+        "relevance_score": 0.94,
+        "notes": "UCLA Film & Television Archive 35mm nitrate restoration of historic Hearst Metrotone newsreel series.",
+        "clearance_details": {
+          "provenance": "Archival repository: UCLA Film & Television Archive",
+          "copyright_status": "Statutory Public Domain",
+          "eo_risk_rating": "LOW (Statutory Public Domain)",
+          "commercial_readiness": "100% Cleared for Worldwide Theatrical & Streaming"
+        },
+        "monitored": true,
+        "saved_at": "2026-09-09T16:27:06.208Z"
+      },
+      {
+        "id": "cand-67f97c-2",
+        "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+        "source_name": "UCLA Film & Television Archive",
+        "source_url": "https://archive.org/details/DuckandC1951",
+        "thumbnail_url": "https://archive.org/services/img/DuckandC1951",
+        "preview_video_url": "https://archive.org/download/DuckandC1951/DuckandC1951.ia.mp4",
+        "price": "$0.00 (Public Domain)",
+        "price_numeric": 0,
+        "license_scope": "Public Domain Mark 1.0 (Free Unrestricted Use)",
+        "resolution": "1080p 24fps (16mm / 35mm Telecine Scan)",
+        "color_profile": "Nitrate 35mm B&W",
+        "era": "1930s-1960s",
+        "duration": "03:42",
+        "timecode_in": "00:01:14:00",
+        "timecode_out": "00:01:45:12",
+        "pd_claim": "verified",
+        "relevance_score": 0.94,
+        "notes": "UCLA Film & Television Archive 35mm nitrate restoration of historic Hearst Metrotone newsreel series.",
+        "clearance_details": {
+          "provenance": "Archival repository: UCLA Film & Television Archive",
+          "copyright_status": "Statutory Public Domain",
+          "eo_risk_rating": "LOW (Statutory Public Domain)",
+          "commercial_readiness": "100% Cleared for Worldwide Theatrical & Streaming"
+        },
+        "monitored": true,
+        "saved_at": "2026-09-09T16:27:25.126Z"
+      },
+      {
+        "id": "cand-ka9p8n-2",
+        "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+        "source_name": "UCLA Film & Television Archive",
+        "source_url": "https://archive.org/details/DuckandC1951",
+        "thumbnail_url": "https://archive.org/services/img/DuckandC1951",
+        "preview_video_url": "https://archive.org/download/DuckandC1951/DuckandC1951.ia.mp4",
+        "price": "$0.00 (Public Domain)",
+        "price_numeric": 0,
+        "license_scope": "Public Domain Mark 1.0 (Free Unrestricted Use)",
+        "resolution": "1080p 24fps (16mm / 35mm Telecine Scan)",
+        "color_profile": "Nitrate 35mm B&W",
+        "era": "1930s-1960s",
+        "duration": "03:42",
+        "timecode_in": "00:01:14:00",
+        "timecode_out": "00:01:45:12",
+        "pd_claim": "verified",
+        "relevance_score": 0.94,
+        "notes": "UCLA Film & Television Archive 35mm nitrate restoration of historic Hearst Metrotone newsreel series.",
+        "clearance_details": {
+          "provenance": "Archival repository: UCLA Film & Television Archive",
+          "copyright_status": "Statutory Public Domain",
+          "eo_risk_rating": "LOW (Statutory Public Domain)",
+          "commercial_readiness": "100% Cleared for Worldwide Theatrical & Streaming"
+        },
+        "monitored": true,
+        "saved_at": "2026-11-07T07:35:30.200Z"
+      },
+      {
+        "id": "cand-t9bx1l-2",
+        "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+        "source_name": "UCLA Film & Television Archive",
+        "source_url": "https://archive.org/details/DuckandC1951",
+        "thumbnail_url": "https://archive.org/services/img/DuckandC1951",
+        "preview_video_url": "https://archive.org/download/DuckandC1951/DuckandC1951.ia.mp4",
+        "price": "$0.00 (Public Domain)",
+        "price_numeric": 0,
+        "license_scope": "Public Domain Mark 1.0 (Free Unrestricted Use)",
+        "resolution": "1080p 24fps (16mm / 35mm Telecine Scan)",
+        "color_profile": "Nitrate 35mm B&W",
+        "era": "1930s-1960s",
+        "duration": "03:42",
+        "timecode_in": "00:01:14:00",
+        "timecode_out": "00:01:45:12",
+        "pd_claim": "verified",
+        "relevance_score": 0.94,
+        "notes": "UCLA Film & Television Archive 35mm nitrate restoration of historic Hearst Metrotone newsreel series.",
+        "clearance_details": {
+          "provenance": "Archival repository: UCLA Film & Television Archive",
+          "copyright_status": "Statutory Public Domain",
+          "eo_risk_rating": "LOW (Statutory Public Domain)",
+          "commercial_readiness": "100% Cleared for Worldwide Theatrical & Streaming"
+        },
+        "monitored": true,
+        "saved_at": "2026-11-07T07:37:17.446Z"
+      },
+      {
+        "id": "cand-082o5v-2",
+        "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+        "source_name": "UCLA Film & Television Archive",
+        "source_url": "https://archive.org/details/DuckandC1951",
+        "thumbnail_url": "https://archive.org/services/img/DuckandC1951",
+        "preview_video_url": "https://archive.org/download/DuckandC1951/DuckandC1951.ia.mp4",
+        "price": "$0.00 (Public Domain)",
+        "price_numeric": 0,
+        "license_scope": "Public Domain Mark 1.0 (Free Unrestricted Use)",
+        "resolution": "1080p 24fps (16mm / 35mm Telecine Scan)",
+        "color_profile": "Nitrate 35mm B&W",
+        "era": "1930s-1960s",
+        "duration": "03:42",
+        "timecode_in": "00:01:14:00",
+        "timecode_out": "00:01:45:12",
+        "pd_claim": "verified",
+        "relevance_score": 0.94,
+        "notes": "UCLA Film & Television Archive 35mm nitrate restoration of historic Hearst Metrotone newsreel series.",
+        "clearance_details": {
+          "provenance": "Archival repository: UCLA Film & Television Archive",
+          "copyright_status": "Statutory Public Domain",
+          "eo_risk_rating": "LOW (Statutory Public Domain)",
+          "commercial_readiness": "100% Cleared for Worldwide Theatrical & Streaming"
+        },
+        "monitored": true,
+        "saved_at": "2026-11-07T07:51:47.679Z"
+      },
+      {
+        "id": "cand-w1a2jo-2",
+        "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+        "source_name": "UCLA Film & Television Archive",
+        "source_url": "https://archive.org/details/DuckandC1951",
+        "thumbnail_url": "https://archive.org/services/img/DuckandC1951",
+        "preview_video_url": "https://archive.org/download/DuckandC1951/DuckandC1951.ia.mp4",
+        "price": "$0.00 (Public Domain)",
+        "price_numeric": 0,
+        "license_scope": "Public Domain Mark 1.0 (Free Unrestricted Use)",
+        "resolution": "1080p 24fps (16mm / 35mm Telecine Scan)",
+        "color_profile": "Nitrate 35mm B&W",
+        "era": "1930s-1960s",
+        "duration": "03:42",
+        "timecode_in": "00:01:14:00",
+        "timecode_out": "00:01:45:12",
+        "pd_claim": "verified",
+        "relevance_score": 0.94,
+        "notes": "UCLA Film & Television Archive 35mm nitrate restoration of historic Hearst Metrotone newsreel series.",
+        "clearance_details": {
+          "provenance": "Archival repository: UCLA Film & Television Archive",
+          "copyright_status": "Statutory Public Domain",
+          "eo_risk_rating": "LOW (Statutory Public Domain)",
+          "commercial_readiness": "100% Cleared for Worldwide Theatrical & Streaming"
+        },
+        "monitored": true,
+        "project_id": "default",
+        "saved_at": "2026-12-10T16:24:32.713Z"
+      },
+      {
+        "id": "cand-ld4qcl-1",
+        "title": "NARA Record Group 174: Industrial Production & Labor Footage",
+        "source_name": "National Archives (NARA)",
+        "source_url": "https://archive.org/details/Automoti1940",
+        "thumbnail_url": "https://archive.org/services/img/Automoti1940",
+        "preview_video_url": "https://archive.org/download/Automoti1940/Automoti1940.mp4",
+        "price": "$0.00 (Public Domain)",
+        "price_numeric": 0,
+        "license_scope": "Public Domain Mark 1.0 (Free Unrestricted Use)",
+        "resolution": "1080p 24fps (16mm / 35mm Telecine Scan)",
+        "color_profile": "Monochrome (B&W)",
+        "era": "1960s",
+        "duration": "03:42",
+        "timecode_in": "00:00:19:12",
+        "timecode_out": "00:00:19:20",
+        "pd_claim": "verified",
+        "relevance_score": 0.95,
+        "notes": "Official unclassified historical newsreel scan from the National Archives at College Park, Maryland.",
+        "clearance_details": {
+          "provenance": "Archival repository: National Archives (NARA)",
+          "copyright_status": "Statutory Public Domain",
+          "eo_risk_rating": "LOW (Statutory Public Domain)",
+          "commercial_readiness": "100% Cleared for Worldwide Theatrical & Streaming"
+        },
+        "monitored": true,
+        "archive_url": "https://archive.org/details/Automoti1940",
+        "duration_formatted": "03:42",
+        "lut_preset": "standard",
+        "aspect_ratio": "16-9",
+        "project_id": "default",
+        "saved_at": "2026-12-10T16:26:24.531Z"
+      },
+      {
+        "id": "cand-ymy3z3-2",
+        "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+        "source_name": "UCLA Film & Television Archive",
+        "source_url": "https://archive.org/details/DuckandC1951",
+        "thumbnail_url": "https://archive.org/services/img/DuckandC1951",
+        "preview_video_url": "https://archive.org/download/DuckandC1951/DuckandC1951.ia.mp4",
+        "price": "$0.00 (Public Domain)",
+        "price_numeric": 0,
+        "license_scope": "Public Domain Mark 1.0 (Free Unrestricted Use)",
+        "resolution": "1080p 24fps (16mm / 35mm Telecine Scan)",
+        "color_profile": "Nitrate 35mm B&W",
+        "era": "1930s-1960s",
+        "duration": "03:42",
+        "timecode_in": "00:01:14:00",
+        "timecode_out": "00:01:45:12",
+        "pd_claim": "verified",
+        "relevance_score": 0.94,
+        "notes": "UCLA Film & Television Archive 35mm nitrate restoration of historic Hearst Metrotone newsreel series.",
+        "clearance_details": {
+          "provenance": "Archival repository: UCLA Film & Television Archive",
+          "copyright_status": "Statutory Public Domain",
+          "eo_risk_rating": "LOW (Statutory Public Domain)",
+          "commercial_readiness": "100% Cleared for Worldwide Theatrical & Streaming"
+        },
+        "monitored": true,
+        "project_id": "default",
+        "saved_at": "2026-12-10T16:30:31.933Z"
+      },
+      {
+        "id": "cand-539gbk-9",
+        "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+        "source_name": "UCLA Film & Television Archive",
+        "source_url": "https://archive.org/details/DuckandC1951",
+        "thumbnail_url": "https://archive.org/services/img/DuckandC1951",
+        "preview_video_url": "https://archive.org/download/DuckandC1951/DuckandC1951.ia.mp4",
+        "price": "$0.00 (Public Domain)",
+        "price_numeric": 0,
+        "license_scope": "Public Domain Mark 1.0 (Free Unrestricted Use)",
+        "resolution": "1080p 24fps (16mm / 35mm Telecine Scan)",
+        "color_profile": "Nitrate 35mm B&W",
+        "era": "1930s-1960s",
+        "duration": "03:42",
+        "timecode_in": "00:01:14:00",
+        "timecode_out": "00:01:45:12",
+        "pd_claim": "verified",
+        "relevance_score": 0.94,
+        "notes": "UCLA Film & Television Archive 35mm nitrate restoration of historic Hearst Metrotone newsreel series.",
+        "clearance_details": {
+          "provenance": "Archival repository: UCLA Film & Television Archive",
+          "copyright_status": "Statutory Public Domain",
+          "eo_risk_rating": "LOW (Statutory Public Domain)",
+          "commercial_readiness": "100% Cleared for Worldwide Theatrical & Streaming"
+        },
+        "monitored": true,
+        "project_id": "default",
+        "saved_at": "2026-12-10T19:02:10.450Z"
+      },
+      {
+        "id": "cand-9u8o2f-1",
+        "project_id": "default",
+        "title": "Apollo 11 Saturn V Liftoff & Pad 39A Engineering Camera (1969)",
+        "source_name": "NASA Image & Video Library",
+        "source_url": "https://archive.org/details/Apollo11Audio",
+        "thumbnail_url": "https://archive.org/services/img/Apollo11Audio",
+        "preview_video_url": "https://archive.org/download/mkk-nasa-wind-tunnels/NASA_WindTunnels.mp4",
+        "price": "$0.00 (Public Domain)",
+        "license_scope": "17 U.S.C. § 105 Public Domain",
+        "pd_claim": "verified",
+        "relevance_score": 0.95,
+        "timecode_in": "00:00:00:00",
+        "timecode_out": "00:00:30:00",
+        "lut_preset": "standard",
+        "notes": "Added via CineVault MCP Server",
+        "saved_at": "2026-12-10T19:02:34.363Z"
+      },
+      {
+        "id": "cand-9ay8dk-2",
+        "project_id": "default",
+        "title": "NASA Visual Vault: Apollo 11 Flight Telemetry & Launch Pad 39A",
+        "source_name": "NASA Spaceflight Archive",
+        "source_url": "https://archive.org/details/mkk-nasa-wind-tunnels",
+        "thumbnail_url": "https://archive.org/services/img/mkk-nasa-wind-tunnels",
+        "preview_video_url": "https://archive.org/download/mkk-nasa-wind-tunnels/NASA_WindTunnels.mp4",
+        "price": "$0.00 (Public Domain)",
+        "license_scope": "17 U.S.C. § 105 Public Domain",
+        "pd_claim": "verified",
+        "relevance_score": 0.95,
+        "timecode_in": "00:00:00:00",
+        "timecode_out": "00:00:30:00",
+        "lut_preset": "standard",
+        "notes": "Added via CineVault MCP Server",
+        "saved_at": "2026-12-10T19:02:34.366Z"
+      },
+      {
+        "id": "cand-8whdik-1",
+        "project_id": "default",
+        "title": "Apollo 11 Saturn V Liftoff & Pad 39A Engineering Camera (1969)",
+        "source_name": "NASA Image & Video Library",
+        "source_url": "https://archive.org/details/Apollo11Audio",
+        "thumbnail_url": "https://archive.org/services/img/Apollo11Audio",
+        "preview_video_url": "https://archive.org/download/mkk-nasa-wind-tunnels/NASA_WindTunnels.mp4",
+        "price": "$0.00 (Public Domain)",
+        "license_scope": "17 U.S.C. § 105 Public Domain",
+        "pd_claim": "verified",
+        "relevance_score": 0.95,
+        "timecode_in": "00:00:00:00",
+        "timecode_out": "00:00:30:00",
+        "lut_preset": "standard",
+        "notes": "Added via CineVault MCP Server",
+        "saved_at": "2026-12-10T19:03:59.122Z"
+      },
+      {
+        "id": "cand-1rupwe-2",
+        "project_id": "default",
+        "title": "NASA Visual Vault: Apollo 11 Flight Telemetry & Launch Pad 39A",
+        "source_name": "NASA Spaceflight Archive",
+        "source_url": "https://archive.org/details/mkk-nasa-wind-tunnels",
+        "thumbnail_url": "https://archive.org/services/img/mkk-nasa-wind-tunnels",
+        "preview_video_url": "https://archive.org/download/mkk-nasa-wind-tunnels/NASA_WindTunnels.mp4",
+        "price": "$0.00 (Public Domain)",
+        "license_scope": "17 U.S.C. § 105 Public Domain",
+        "pd_claim": "verified",
+        "relevance_score": 0.95,
+        "timecode_in": "00:00:00:00",
+        "timecode_out": "00:00:30:00",
+        "lut_preset": "standard",
+        "notes": "Added via CineVault MCP Server",
+        "saved_at": "2026-12-10T19:03:59.125Z"
+      },
+      {
+        "id": "cand-7c67zk-9",
+        "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+        "source_name": "UCLA Film & Television Archive",
+        "source_url": "https://archive.org/details/DuckandC1951",
+        "thumbnail_url": "https://archive.org/services/img/DuckandC1951",
+        "preview_video_url": "https://archive.org/download/DuckandC1951/DuckandC1951.ia.mp4",
+        "price": "$0.00 (Public Domain)",
+        "price_numeric": 0,
+        "license_scope": "Public Domain Mark 1.0 (Free Unrestricted Use)",
+        "resolution": "1080p 24fps (16mm / 35mm Telecine Scan)",
+        "color_profile": "Nitrate 35mm B&W",
+        "era": "1930s-1960s",
+        "duration": "03:42",
+        "timecode_in": "00:01:14:00",
+        "timecode_out": "00:01:45:12",
+        "pd_claim": "verified",
+        "relevance_score": 0.94,
+        "notes": "UCLA Film & Television Archive 35mm nitrate restoration of historic Hearst Metrotone newsreel series.",
+        "clearance_details": {
+          "provenance": "Archival repository: UCLA Film & Television Archive",
+          "copyright_status": "Statutory Public Domain",
+          "eo_risk_rating": "LOW (Statutory Public Domain)",
+          "commercial_readiness": "100% Cleared for Worldwide Theatrical & Streaming"
+        },
+        "monitored": true,
+        "project_id": "default",
+        "saved_at": "2026-12-10T19:53:56.583Z"
+      }
+    ]
+  },
   "shortlists": [
     {
       "id": "cand-30j7av-2",
@@ -335,6 +934,255 @@
       },
       "monitored": true,
       "saved_at": "2026-11-07T07:37:17.446Z"
+    },
+    {
+      "id": "cand-082o5v-2",
+      "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+      "source_name": "UCLA Film & Television Archive",
+      "source_url": "https://archive.org/details/DuckandC1951",
+      "thumbnail_url": "https://archive.org/services/img/DuckandC1951",
+      "preview_video_url": "https://archive.org/download/DuckandC1951/DuckandC1951.ia.mp4",
+      "price": "$0.00 (Public Domain)",
+      "price_numeric": 0,
+      "license_scope": "Public Domain Mark 1.0 (Free Unrestricted Use)",
+      "resolution": "1080p 24fps (16mm / 35mm Telecine Scan)",
+      "color_profile": "Nitrate 35mm B&W",
+      "era": "1930s-1960s",
+      "duration": "03:42",
+      "timecode_in": "00:01:14:00",
+      "timecode_out": "00:01:45:12",
+      "pd_claim": "verified",
+      "relevance_score": 0.94,
+      "notes": "UCLA Film & Television Archive 35mm nitrate restoration of historic Hearst Metrotone newsreel series.",
+      "clearance_details": {
+        "provenance": "Archival repository: UCLA Film & Television Archive",
+        "copyright_status": "Statutory Public Domain",
+        "eo_risk_rating": "LOW (Statutory Public Domain)",
+        "commercial_readiness": "100% Cleared for Worldwide Theatrical & Streaming"
+      },
+      "monitored": true,
+      "saved_at": "2026-11-07T07:51:47.679Z"
+    },
+    {
+      "id": "cand-w1a2jo-2",
+      "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+      "source_name": "UCLA Film & Television Archive",
+      "source_url": "https://archive.org/details/DuckandC1951",
+      "thumbnail_url": "https://archive.org/services/img/DuckandC1951",
+      "preview_video_url": "https://archive.org/download/DuckandC1951/DuckandC1951.ia.mp4",
+      "price": "$0.00 (Public Domain)",
+      "price_numeric": 0,
+      "license_scope": "Public Domain Mark 1.0 (Free Unrestricted Use)",
+      "resolution": "1080p 24fps (16mm / 35mm Telecine Scan)",
+      "color_profile": "Nitrate 35mm B&W",
+      "era": "1930s-1960s",
+      "duration": "03:42",
+      "timecode_in": "00:01:14:00",
+      "timecode_out": "00:01:45:12",
+      "pd_claim": "verified",
+      "relevance_score": 0.94,
+      "notes": "UCLA Film & Television Archive 35mm nitrate restoration of historic Hearst Metrotone newsreel series.",
+      "clearance_details": {
+        "provenance": "Archival repository: UCLA Film & Television Archive",
+        "copyright_status": "Statutory Public Domain",
+        "eo_risk_rating": "LOW (Statutory Public Domain)",
+        "commercial_readiness": "100% Cleared for Worldwide Theatrical & Streaming"
+      },
+      "monitored": true,
+      "project_id": "default",
+      "saved_at": "2026-12-10T16:24:32.713Z"
+    },
+    {
+      "id": "cand-ld4qcl-1",
+      "title": "NARA Record Group 174: Industrial Production & Labor Footage",
+      "source_name": "National Archives (NARA)",
+      "source_url": "https://archive.org/details/Automoti1940",
+      "thumbnail_url": "https://archive.org/services/img/Automoti1940",
+      "preview_video_url": "https://archive.org/download/Automoti1940/Automoti1940.mp4",
+      "price": "$0.00 (Public Domain)",
+      "price_numeric": 0,
+      "license_scope": "Public Domain Mark 1.0 (Free Unrestricted Use)",
+      "resolution": "1080p 24fps (16mm / 35mm Telecine Scan)",
+      "color_profile": "Monochrome (B&W)",
+      "era": "1960s",
+      "duration": "03:42",
+      "timecode_in": "00:00:19:12",
+      "timecode_out": "00:00:19:20",
+      "pd_claim": "verified",
+      "relevance_score": 0.95,
+      "notes": "Official unclassified historical newsreel scan from the National Archives at College Park, Maryland.",
+      "clearance_details": {
+        "provenance": "Archival repository: National Archives (NARA)",
+        "copyright_status": "Statutory Public Domain",
+        "eo_risk_rating": "LOW (Statutory Public Domain)",
+        "commercial_readiness": "100% Cleared for Worldwide Theatrical & Streaming"
+      },
+      "monitored": true,
+      "archive_url": "https://archive.org/details/Automoti1940",
+      "duration_formatted": "03:42",
+      "lut_preset": "standard",
+      "aspect_ratio": "16-9",
+      "project_id": "default",
+      "saved_at": "2026-12-10T16:26:24.531Z"
+    },
+    {
+      "id": "cand-ymy3z3-2",
+      "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+      "source_name": "UCLA Film & Television Archive",
+      "source_url": "https://archive.org/details/DuckandC1951",
+      "thumbnail_url": "https://archive.org/services/img/DuckandC1951",
+      "preview_video_url": "https://archive.org/download/DuckandC1951/DuckandC1951.ia.mp4",
+      "price": "$0.00 (Public Domain)",
+      "price_numeric": 0,
+      "license_scope": "Public Domain Mark 1.0 (Free Unrestricted Use)",
+      "resolution": "1080p 24fps (16mm / 35mm Telecine Scan)",
+      "color_profile": "Nitrate 35mm B&W",
+      "era": "1930s-1960s",
+      "duration": "03:42",
+      "timecode_in": "00:01:14:00",
+      "timecode_out": "00:01:45:12",
+      "pd_claim": "verified",
+      "relevance_score": 0.94,
+      "notes": "UCLA Film & Television Archive 35mm nitrate restoration of historic Hearst Metrotone newsreel series.",
+      "clearance_details": {
+        "provenance": "Archival repository: UCLA Film & Television Archive",
+        "copyright_status": "Statutory Public Domain",
+        "eo_risk_rating": "LOW (Statutory Public Domain)",
+        "commercial_readiness": "100% Cleared for Worldwide Theatrical & Streaming"
+      },
+      "monitored": true,
+      "project_id": "default",
+      "saved_at": "2026-12-10T16:30:31.933Z"
+    },
+    {
+      "id": "cand-539gbk-9",
+      "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+      "source_name": "UCLA Film & Television Archive",
+      "source_url": "https://archive.org/details/DuckandC1951",
+      "thumbnail_url": "https://archive.org/services/img/DuckandC1951",
+      "preview_video_url": "https://archive.org/download/DuckandC1951/DuckandC1951.ia.mp4",
+      "price": "$0.00 (Public Domain)",
+      "price_numeric": 0,
+      "license_scope": "Public Domain Mark 1.0 (Free Unrestricted Use)",
+      "resolution": "1080p 24fps (16mm / 35mm Telecine Scan)",
+      "color_profile": "Nitrate 35mm B&W",
+      "era": "1930s-1960s",
+      "duration": "03:42",
+      "timecode_in": "00:01:14:00",
+      "timecode_out": "00:01:45:12",
+      "pd_claim": "verified",
+      "relevance_score": 0.94,
+      "notes": "UCLA Film & Television Archive 35mm nitrate restoration of historic Hearst Metrotone newsreel series.",
+      "clearance_details": {
+        "provenance": "Archival repository: UCLA Film & Television Archive",
+        "copyright_status": "Statutory Public Domain",
+        "eo_risk_rating": "LOW (Statutory Public Domain)",
+        "commercial_readiness": "100% Cleared for Worldwide Theatrical & Streaming"
+      },
+      "monitored": true,
+      "project_id": "default",
+      "saved_at": "2026-12-10T19:02:10.450Z"
+    },
+    {
+      "id": "cand-9u8o2f-1",
+      "project_id": "default",
+      "title": "Apollo 11 Saturn V Liftoff & Pad 39A Engineering Camera (1969)",
+      "source_name": "NASA Image & Video Library",
+      "source_url": "https://archive.org/details/Apollo11Audio",
+      "thumbnail_url": "https://archive.org/services/img/Apollo11Audio",
+      "preview_video_url": "https://archive.org/download/mkk-nasa-wind-tunnels/NASA_WindTunnels.mp4",
+      "price": "$0.00 (Public Domain)",
+      "license_scope": "17 U.S.C. § 105 Public Domain",
+      "pd_claim": "verified",
+      "relevance_score": 0.95,
+      "timecode_in": "00:00:00:00",
+      "timecode_out": "00:00:30:00",
+      "lut_preset": "standard",
+      "notes": "Added via CineVault MCP Server",
+      "saved_at": "2026-12-10T19:02:34.363Z"
+    },
+    {
+      "id": "cand-9ay8dk-2",
+      "project_id": "default",
+      "title": "NASA Visual Vault: Apollo 11 Flight Telemetry & Launch Pad 39A",
+      "source_name": "NASA Spaceflight Archive",
+      "source_url": "https://archive.org/details/mkk-nasa-wind-tunnels",
+      "thumbnail_url": "https://archive.org/services/img/mkk-nasa-wind-tunnels",
+      "preview_video_url": "https://archive.org/download/mkk-nasa-wind-tunnels/NASA_WindTunnels.mp4",
+      "price": "$0.00 (Public Domain)",
+      "license_scope": "17 U.S.C. § 105 Public Domain",
+      "pd_claim": "verified",
+      "relevance_score": 0.95,
+      "timecode_in": "00:00:00:00",
+      "timecode_out": "00:00:30:00",
+      "lut_preset": "standard",
+      "notes": "Added via CineVault MCP Server",
+      "saved_at": "2026-12-10T19:02:34.366Z"
+    },
+    {
+      "id": "cand-8whdik-1",
+      "project_id": "default",
+      "title": "Apollo 11 Saturn V Liftoff & Pad 39A Engineering Camera (1969)",
+      "source_name": "NASA Image & Video Library",
+      "source_url": "https://archive.org/details/Apollo11Audio",
+      "thumbnail_url": "https://archive.org/services/img/Apollo11Audio",
+      "preview_video_url": "https://archive.org/download/mkk-nasa-wind-tunnels/NASA_WindTunnels.mp4",
+      "price": "$0.00 (Public Domain)",
+      "license_scope": "17 U.S.C. § 105 Public Domain",
+      "pd_claim": "verified",
+      "relevance_score": 0.95,
+      "timecode_in": "00:00:00:00",
+      "timecode_out": "00:00:30:00",
+      "lut_preset": "standard",
+      "notes": "Added via CineVault MCP Server",
+      "saved_at": "2026-12-10T19:03:59.122Z"
+    },
+    {
+      "id": "cand-1rupwe-2",
+      "project_id": "default",
+      "title": "NASA Visual Vault: Apollo 11 Flight Telemetry & Launch Pad 39A",
+      "source_name": "NASA Spaceflight Archive",
+      "source_url": "https://archive.org/details/mkk-nasa-wind-tunnels",
+      "thumbnail_url": "https://archive.org/services/img/mkk-nasa-wind-tunnels",
+      "preview_video_url": "https://archive.org/download/mkk-nasa-wind-tunnels/NASA_WindTunnels.mp4",
+      "price": "$0.00 (Public Domain)",
+      "license_scope": "17 U.S.C. § 105 Public Domain",
+      "pd_claim": "verified",
+      "relevance_score": 0.95,
+      "timecode_in": "00:00:00:00",
+      "timecode_out": "00:00:30:00",
+      "lut_preset": "standard",
+      "notes": "Added via CineVault MCP Server",
+      "saved_at": "2026-12-10T19:03:59.125Z"
+    },
+    {
+      "id": "cand-7c67zk-9",
+      "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+      "source_name": "UCLA Film & Television Archive",
+      "source_url": "https://archive.org/details/DuckandC1951",
+      "thumbnail_url": "https://archive.org/services/img/DuckandC1951",
+      "preview_video_url": "https://archive.org/download/DuckandC1951/DuckandC1951.ia.mp4",
+      "price": "$0.00 (Public Domain)",
+      "price_numeric": 0,
+      "license_scope": "Public Domain Mark 1.0 (Free Unrestricted Use)",
+      "resolution": "1080p 24fps (16mm / 35mm Telecine Scan)",
+      "color_profile": "Nitrate 35mm B&W",
+      "era": "1930s-1960s",
+      "duration": "03:42",
+      "timecode_in": "00:01:14:00",
+      "timecode_out": "00:01:45:12",
+      "pd_claim": "verified",
+      "relevance_score": 0.94,
+      "notes": "UCLA Film & Television Archive 35mm nitrate restoration of historic Hearst Metrotone newsreel series.",
+      "clearance_details": {
+        "provenance": "Archival repository: UCLA Film & Television Archive",
+        "copyright_status": "Statutory Public Domain",
+        "eo_risk_rating": "LOW (Statutory Public Domain)",
+        "commercial_readiness": "100% Cleared for Worldwide Theatrical & Streaming"
+      },
+      "monitored": true,
+      "project_id": "default",
+      "saved_at": "2026-12-10T19:53:56.583Z"
     }
   ],
   "monitoredClips": [
@@ -348,11 +1196,15 @@
       "current_price": "$0.00 (Public Domain)",
       "watch_for": "Price or availability change",
       "status": "active",
-      "last_checked_at": "2026-08-28T16:28:51.427Z",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
       "change_history": [
         {
           "timestamp": "2026-08-28T16:28:51.427Z",
           "message": "Parallel Monitor task registered for URL: https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
         }
       ]
     },
@@ -366,7 +1218,7 @@
       "current_price": "$0.00 (Public Domain)",
       "watch_for": "Price discount or license scope alteration",
       "status": "active",
-      "last_checked_at": "2026-08-28T16:28:51.459Z",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
       "change_history": [
         {
           "timestamp": "2026-08-28T16:28:51.454Z",
@@ -374,6 +1226,10 @@
         },
         {
           "timestamp": "2026-08-28T16:28:51.459Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
           "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
         }
       ]
@@ -388,11 +1244,15 @@
       "current_price": "$0.00 (Public Domain)",
       "watch_for": "Price or availability change",
       "status": "active",
-      "last_checked_at": "2026-08-28T16:31:40.154Z",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
       "change_history": [
         {
           "timestamp": "2026-08-28T16:31:40.154Z",
           "message": "Parallel Monitor task registered for URL: https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
         }
       ]
     },
@@ -406,7 +1266,7 @@
       "current_price": "$0.00 (Public Domain)",
       "watch_for": "Price discount or license scope alteration",
       "status": "active",
-      "last_checked_at": "2026-08-28T16:31:40.181Z",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
       "change_history": [
         {
           "timestamp": "2026-08-28T16:31:40.176Z",
@@ -414,6 +1274,10 @@
         },
         {
           "timestamp": "2026-08-28T16:31:40.181Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
           "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
         }
       ]
@@ -428,11 +1292,15 @@
       "current_price": "$0.00 (Public Domain)",
       "watch_for": "Price or availability change",
       "status": "active",
-      "last_checked_at": "2026-08-28T16:43:58.466Z",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
       "change_history": [
         {
           "timestamp": "2026-08-28T16:43:58.466Z",
           "message": "Parallel Monitor task registered for URL: https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
         }
       ]
     },
@@ -446,7 +1314,7 @@
       "current_price": "$0.00 (Public Domain)",
       "watch_for": "Price discount or license scope alteration",
       "status": "active",
-      "last_checked_at": "2026-08-28T16:43:58.487Z",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
       "change_history": [
         {
           "timestamp": "2026-08-28T16:43:58.483Z",
@@ -454,6 +1322,10 @@
         },
         {
           "timestamp": "2026-08-28T16:43:58.487Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
           "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
         }
       ]
@@ -468,11 +1340,15 @@
       "current_price": "$0.00 (Public Domain)",
       "watch_for": "Price or availability change",
       "status": "active",
-      "last_checked_at": "2026-08-28T17:12:30.766Z",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
       "change_history": [
         {
           "timestamp": "2026-08-28T17:12:30.766Z",
           "message": "Parallel Monitor task registered for URL: https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
         }
       ]
     },
@@ -486,7 +1362,7 @@
       "current_price": "$0.00 (Public Domain)",
       "watch_for": "Price discount or license scope alteration",
       "status": "active",
-      "last_checked_at": "2026-08-28T17:12:30.806Z",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
       "change_history": [
         {
           "timestamp": "2026-08-28T17:12:30.801Z",
@@ -494,6 +1370,10 @@
         },
         {
           "timestamp": "2026-08-28T17:12:30.806Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
           "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
         }
       ]
@@ -508,11 +1388,15 @@
       "current_price": "$0.00 (Public Domain)",
       "watch_for": "Price or availability change",
       "status": "active",
-      "last_checked_at": "2026-08-28T17:25:45.020Z",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
       "change_history": [
         {
           "timestamp": "2026-08-28T17:25:45.020Z",
           "message": "Parallel Monitor task registered for URL: https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
         }
       ]
     },
@@ -526,7 +1410,7 @@
       "current_price": "$0.00 (Public Domain)",
       "watch_for": "Price discount or license scope alteration",
       "status": "active",
-      "last_checked_at": "2026-08-28T17:25:45.061Z",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
       "change_history": [
         {
           "timestamp": "2026-08-28T17:25:45.055Z",
@@ -534,6 +1418,10 @@
         },
         {
           "timestamp": "2026-08-28T17:25:45.061Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
           "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
         }
       ]
@@ -548,11 +1436,15 @@
       "current_price": "$0.00 (Public Domain)",
       "watch_for": "Price or availability change",
       "status": "active",
-      "last_checked_at": "2026-08-28T17:33:23.406Z",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
       "change_history": [
         {
           "timestamp": "2026-08-28T17:33:23.406Z",
           "message": "Parallel Monitor task registered for URL: https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
         }
       ]
     },
@@ -566,7 +1458,7 @@
       "current_price": "$0.00 (Public Domain)",
       "watch_for": "Price discount or license scope alteration",
       "status": "active",
-      "last_checked_at": "2026-08-28T17:33:23.441Z",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
       "change_history": [
         {
           "timestamp": "2026-08-28T17:33:23.435Z",
@@ -574,6 +1466,10 @@
         },
         {
           "timestamp": "2026-08-28T17:33:23.441Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
           "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
         }
       ]
@@ -588,11 +1484,15 @@
       "current_price": "$0.00 (Public Domain)",
       "watch_for": "Price or availability change",
       "status": "active",
-      "last_checked_at": "2026-09-09T15:22:39.381Z",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
       "change_history": [
         {
           "timestamp": "2026-09-09T15:22:39.381Z",
           "message": "Parallel Monitor task registered for URL: https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
         }
       ]
     },
@@ -606,7 +1506,7 @@
       "current_price": "$0.00 (Public Domain)",
       "watch_for": "Price discount or license scope alteration",
       "status": "active",
-      "last_checked_at": "2026-09-09T15:22:39.412Z",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
       "change_history": [
         {
           "timestamp": "2026-09-09T15:22:39.407Z",
@@ -614,6 +1514,10 @@
         },
         {
           "timestamp": "2026-09-09T15:22:39.412Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
           "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
         }
       ]
@@ -628,11 +1532,15 @@
       "current_price": "$0.00 (Public Domain)",
       "watch_for": "Price or availability change",
       "status": "active",
-      "last_checked_at": "2026-09-09T16:26:52.315Z",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
       "change_history": [
         {
           "timestamp": "2026-09-09T16:26:52.315Z",
           "message": "Parallel Monitor task registered for URL: https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
         }
       ]
     },
@@ -646,7 +1554,7 @@
       "current_price": "$0.00 (Public Domain)",
       "watch_for": "Price discount or license scope alteration",
       "status": "active",
-      "last_checked_at": "2026-09-09T16:26:52.384Z",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
       "change_history": [
         {
           "timestamp": "2026-09-09T16:26:52.377Z",
@@ -654,6 +1562,10 @@
         },
         {
           "timestamp": "2026-09-09T16:26:52.384Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
           "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
         }
       ]
@@ -668,11 +1580,15 @@
       "current_price": "$0.00 (Public Domain)",
       "watch_for": "Price or availability change",
       "status": "active",
-      "last_checked_at": "2026-09-09T16:27:06.209Z",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
       "change_history": [
         {
           "timestamp": "2026-09-09T16:27:06.209Z",
           "message": "Parallel Monitor task registered for URL: https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
         }
       ]
     },
@@ -686,7 +1602,7 @@
       "current_price": "$0.00 (Public Domain)",
       "watch_for": "Price discount or license scope alteration",
       "status": "active",
-      "last_checked_at": "2026-09-09T16:27:06.272Z",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
       "change_history": [
         {
           "timestamp": "2026-09-09T16:27:06.257Z",
@@ -694,6 +1610,10 @@
         },
         {
           "timestamp": "2026-09-09T16:27:06.272Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
           "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
         }
       ]
@@ -708,11 +1628,15 @@
       "current_price": "$0.00 (Public Domain)",
       "watch_for": "Price or availability change",
       "status": "active",
-      "last_checked_at": "2026-09-09T16:27:25.126Z",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
       "change_history": [
         {
           "timestamp": "2026-09-09T16:27:25.127Z",
           "message": "Parallel Monitor task registered for URL: https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
         }
       ]
     },
@@ -726,7 +1650,7 @@
       "current_price": "$0.00 (Public Domain)",
       "watch_for": "Price discount or license scope alteration",
       "status": "active",
-      "last_checked_at": "2026-09-09T16:27:25.198Z",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
       "change_history": [
         {
           "timestamp": "2026-09-09T16:27:25.190Z",
@@ -734,6 +1658,10 @@
         },
         {
           "timestamp": "2026-09-09T16:27:25.198Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
           "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
         }
       ]
@@ -748,11 +1676,15 @@
       "current_price": "$0.00 (Public Domain)",
       "watch_for": "Price or availability change",
       "status": "active",
-      "last_checked_at": "2026-11-07T07:35:30.201Z",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
       "change_history": [
         {
           "timestamp": "2026-11-07T07:35:30.201Z",
           "message": "Parallel Monitor task registered for URL: https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
         }
       ]
     },
@@ -766,7 +1698,7 @@
       "current_price": "$0.00 (Public Domain)",
       "watch_for": "Price discount or license scope alteration",
       "status": "active",
-      "last_checked_at": "2026-11-07T07:35:30.257Z",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
       "change_history": [
         {
           "timestamp": "2026-11-07T07:35:30.249Z",
@@ -774,6 +1706,10 @@
         },
         {
           "timestamp": "2026-11-07T07:35:30.257Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
           "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
         }
       ]
@@ -788,11 +1724,15 @@
       "current_price": "$0.00 (Public Domain)",
       "watch_for": "Price or availability change",
       "status": "active",
-      "last_checked_at": "2026-11-07T07:37:17.447Z",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
       "change_history": [
         {
           "timestamp": "2026-11-07T07:37:17.447Z",
           "message": "Parallel Monitor task registered for URL: https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
         }
       ]
     },
@@ -806,7 +1746,7 @@
       "current_price": "$0.00 (Public Domain)",
       "watch_for": "Price discount or license scope alteration",
       "status": "active",
-      "last_checked_at": "2026-11-07T07:37:17.498Z",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
       "change_history": [
         {
           "timestamp": "2026-11-07T07:37:17.491Z",
@@ -815,9 +1755,273 @@
         {
           "timestamp": "2026-11-07T07:37:17.498Z",
           "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
+        }
+      ]
+    },
+    {
+      "id": "mon-1794037907681-00hl2",
+      "candidate_id": "cand-082o5v-2",
+      "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+      "source_url": "https://archive.org/details/DuckandC1951",
+      "source_name": "UCLA Film & Television Archive",
+      "initial_price": "$0.00 (Public Domain)",
+      "current_price": "$0.00 (Public Domain)",
+      "watch_for": "Price or availability change",
+      "status": "active",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
+      "change_history": [
+        {
+          "timestamp": "2026-11-07T07:51:47.681Z",
+          "message": "Parallel Monitor task registered for URL: https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
+        }
+      ]
+    },
+    {
+      "id": "mon-1794037907764-scjyt",
+      "candidate_id": "cand-082o5v-2",
+      "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+      "source_url": "https://archive.org/details/DuckandC1951",
+      "source_name": "UCLA Film & Television Archive",
+      "initial_price": "$0.00 (Public Domain)",
+      "current_price": "$0.00 (Public Domain)",
+      "watch_for": "Price discount or license scope alteration",
+      "status": "active",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
+      "change_history": [
+        {
+          "timestamp": "2026-11-07T07:51:47.764Z",
+          "message": "Parallel Monitor task registered for URL: https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-11-07T07:51:47.779Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
+        }
+      ]
+    },
+    {
+      "id": "mon-1796919872715-88asc",
+      "candidate_id": "cand-w1a2jo-2",
+      "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+      "source_url": "https://archive.org/details/DuckandC1951",
+      "source_name": "UCLA Film & Television Archive",
+      "initial_price": "$0.00 (Public Domain)",
+      "current_price": "$0.00 (Public Domain)",
+      "watch_for": "Price or availability change",
+      "status": "active",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
+      "change_history": [
+        {
+          "timestamp": "2026-12-10T16:24:32.715Z",
+          "message": "Parallel Monitor task registered for URL: https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
+        }
+      ]
+    },
+    {
+      "id": "mon-1796919872801-lc5st",
+      "candidate_id": "cand-w1a2jo-2",
+      "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+      "source_url": "https://archive.org/details/DuckandC1951",
+      "source_name": "UCLA Film & Television Archive",
+      "initial_price": "$0.00 (Public Domain)",
+      "current_price": "$0.00 (Public Domain)",
+      "watch_for": "Price discount or license scope alteration",
+      "status": "active",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
+      "change_history": [
+        {
+          "timestamp": "2026-12-10T16:24:32.801Z",
+          "message": "Parallel Monitor task registered for URL: https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:24:32.812Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
+        }
+      ]
+    },
+    {
+      "id": "mon-1796919884902-vuosy",
+      "candidate_id": "test-clip-1",
+      "title": "Apollo 11 Test Clip",
+      "source_url": "https://archive.org/details/Apollo11",
+      "source_name": "NASA",
+      "initial_price": "$0.00",
+      "current_price": "$0.00",
+      "watch_for": "Price or availability change",
+      "status": "active",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
+      "change_history": [
+        {
+          "timestamp": "2026-12-10T16:24:44.902Z",
+          "message": "Parallel Monitor task registered for URL: https://archive.org/details/Apollo11"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/Apollo11"
+        }
+      ]
+    },
+    {
+      "id": "mon-1796919984533-t4f98",
+      "candidate_id": "cand-ld4qcl-1",
+      "title": "NARA Record Group 174: Industrial Production & Labor Footage",
+      "source_url": "https://archive.org/details/Automoti1940",
+      "source_name": "National Archives (NARA)",
+      "initial_price": "$0.00 (Public Domain)",
+      "current_price": "$0.00 (Public Domain)",
+      "watch_for": "Price or availability change",
+      "status": "active",
+      "last_checked_at": "2026-12-10T16:27:03.169Z",
+      "change_history": [
+        {
+          "timestamp": "2026-12-10T16:26:24.533Z",
+          "message": "Parallel Monitor task registered for URL: https://archive.org/details/Automoti1940"
+        },
+        {
+          "timestamp": "2026-12-10T16:27:03.169Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/Automoti1940"
+        }
+      ]
+    },
+    {
+      "id": "mon-1796920231942-zhyoj",
+      "candidate_id": "cand-ymy3z3-2",
+      "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+      "source_url": "https://archive.org/details/DuckandC1951",
+      "source_name": "UCLA Film & Television Archive",
+      "initial_price": "$0.00 (Public Domain)",
+      "current_price": "$0.00 (Public Domain)",
+      "watch_for": "Price or availability change",
+      "status": "active",
+      "last_checked_at": "2026-12-10T16:30:31.942Z",
+      "change_history": [
+        {
+          "timestamp": "2026-12-10T16:30:31.942Z",
+          "message": "Parallel Monitor task registered for URL: https://archive.org/details/DuckandC1951"
+        }
+      ]
+    },
+    {
+      "id": "mon-1796920232357-k1fkm",
+      "candidate_id": "cand-ymy3z3-2",
+      "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+      "source_url": "https://archive.org/details/DuckandC1951",
+      "source_name": "UCLA Film & Television Archive",
+      "initial_price": "$0.00 (Public Domain)",
+      "current_price": "$0.00 (Public Domain)",
+      "watch_for": "Price discount or license scope alteration",
+      "status": "active",
+      "last_checked_at": "2026-12-10T16:30:32.383Z",
+      "change_history": [
+        {
+          "timestamp": "2026-12-10T16:30:32.357Z",
+          "message": "Parallel Monitor task registered for URL: https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T16:30:32.383Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
+        }
+      ]
+    },
+    {
+      "id": "mon-1796929330452-nr9u0",
+      "candidate_id": "cand-539gbk-9",
+      "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+      "source_url": "https://archive.org/details/DuckandC1951",
+      "source_name": "UCLA Film & Television Archive",
+      "initial_price": "$0.00 (Public Domain)",
+      "current_price": "$0.00 (Public Domain)",
+      "watch_for": "Price or availability change",
+      "status": "active",
+      "last_checked_at": "2026-12-10T19:02:10.452Z",
+      "change_history": [
+        {
+          "timestamp": "2026-12-10T19:02:10.452Z",
+          "message": "Parallel Monitor task registered for URL: https://archive.org/details/DuckandC1951"
+        }
+      ]
+    },
+    {
+      "id": "mon-1796929330549-1qow1",
+      "candidate_id": "cand-539gbk-9",
+      "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+      "source_url": "https://archive.org/details/DuckandC1951",
+      "source_name": "UCLA Film & Television Archive",
+      "initial_price": "$0.00 (Public Domain)",
+      "current_price": "$0.00 (Public Domain)",
+      "watch_for": "Price discount or license scope alteration",
+      "status": "active",
+      "last_checked_at": "2026-12-10T19:02:10.565Z",
+      "change_history": [
+        {
+          "timestamp": "2026-12-10T19:02:10.549Z",
+          "message": "Parallel Monitor task registered for URL: https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T19:02:10.565Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
+        }
+      ]
+    },
+    {
+      "id": "mon-1796932436586-qu8qr",
+      "candidate_id": "cand-7c67zk-9",
+      "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+      "source_url": "https://archive.org/details/DuckandC1951",
+      "source_name": "UCLA Film & Television Archive",
+      "initial_price": "$0.00 (Public Domain)",
+      "current_price": "$0.00 (Public Domain)",
+      "watch_for": "Price or availability change",
+      "status": "active",
+      "last_checked_at": "2026-12-10T19:53:56.586Z",
+      "change_history": [
+        {
+          "timestamp": "2026-12-10T19:53:56.586Z",
+          "message": "Parallel Monitor task registered for URL: https://archive.org/details/DuckandC1951"
+        }
+      ]
+    },
+    {
+      "id": "mon-1796932436673-16usf",
+      "candidate_id": "cand-7c67zk-9",
+      "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+      "source_url": "https://archive.org/details/DuckandC1951",
+      "source_name": "UCLA Film & Television Archive",
+      "initial_price": "$0.00 (Public Domain)",
+      "current_price": "$0.00 (Public Domain)",
+      "watch_for": "Price discount or license scope alteration",
+      "status": "active",
+      "last_checked_at": "2026-12-10T19:53:56.684Z",
+      "change_history": [
+        {
+          "timestamp": "2026-12-10T19:53:56.673Z",
+          "message": "Parallel Monitor task registered for URL: https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-10T19:53:56.684Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
         }
       ]
     }
   ],
-  "updatedAt": "2026-11-07T07:37:17.498Z"
+  "updatedAt": "2026-12-10T19:53:56.684Z"
 }

@@ -8,8 +8,18 @@ export interface ClearanceDetails {
   commercial_readiness: string;
 }
 
+export interface Project {
+  id: string;
+  name: string;
+  client?: string;
+  frame_rate: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface Candidate {
   id: string;
+  project_id?: string;
   title: string;
   source_name: string;
   source_url: string;
@@ -23,8 +33,11 @@ export interface Candidate {
   color_profile?: string | null;
   era?: string | null;
   duration?: string | null;
+  duration_seconds?: number | null;
   timecode_in?: string | null;
   timecode_out?: string | null;
+  lut_preset?: string | null;
+  aspect_ratio?: string | null;
   pd_claim: 'verified' | 'unverified' | 'not_claimed';
   relevance_score: number;
   notes: string;
@@ -71,7 +84,8 @@ export interface AgentExecutionTrace {
 }
 
 class Store {
-  private shortlists: Map<string, Candidate> = new Map();
+  private projects: Map<string, Project> = new Map();
+  private projectShortlists: Map<string, Map<string, Candidate>> = new Map();
   private monitoredClips: Map<string, MonitoredClip> = new Map();
   private executionTraces: AgentExecutionTrace[] = [];
   private cachePath: string;
@@ -80,7 +94,43 @@ class Store {
     this.cachePath = process.env.VERCEL 
       ? path.join('/tmp', 'shortlist-store.json')
       : path.join(__dirname, '..', 'data', 'shortlist-store.json');
+    this.ensureDefaultProject();
     this.loadInitialData();
+  }
+
+  private ensureDefaultProject() {
+    if (!this.projects.has('default')) {
+      const now = new Date().toISOString();
+      this.projects.set('default', {
+        id: 'default',
+        name: 'Main Production Bin',
+        client: 'Studio Master',
+        frame_rate: 24,
+        created_at: now,
+        updated_at: now
+      });
+    }
+    if (!this.projectShortlists.has('default')) {
+      this.projectShortlists.set('default', new Map());
+    }
+  }
+
+  private getProjectBin(projectId: string = 'default'): Map<string, Candidate> {
+    const pid = projectId || 'default';
+    if (!this.projects.has(pid)) {
+      const now = new Date().toISOString();
+      this.projects.set(pid, {
+        id: pid,
+        name: pid === 'default' ? 'Main Production Bin' : `Production ${pid}`,
+        frame_rate: 24,
+        created_at: now,
+        updated_at: now
+      });
+    }
+    if (!this.projectShortlists.has(pid)) {
+      this.projectShortlists.set(pid, new Map());
+    }
+    return this.projectShortlists.get(pid)!;
   }
 
   private loadInitialData() {
@@ -88,8 +138,24 @@ class Store {
       if (fs.existsSync(this.cachePath)) {
         const raw = fs.readFileSync(this.cachePath, 'utf-8');
         const data = JSON.parse(raw);
-        if (Array.isArray(data.shortlists)) {
-          data.shortlists.forEach((item: Candidate) => this.shortlists.set(item.id, item));
+        if (Array.isArray(data.projects)) {
+          data.projects.forEach((p: Project) => {
+            this.projects.set(p.id, p);
+            if (!this.projectShortlists.has(p.id)) {
+              this.projectShortlists.set(p.id, new Map());
+            }
+          });
+        }
+        if (data.projectShortlists && typeof data.projectShortlists === 'object') {
+          Object.entries(data.projectShortlists).forEach(([pid, items]) => {
+            if (Array.isArray(items)) {
+              const bin = this.getProjectBin(pid);
+              items.forEach((item: Candidate) => bin.set(item.id, item));
+            }
+          });
+        } else if (Array.isArray(data.shortlists)) {
+          const defaultBin = this.getProjectBin('default');
+          data.shortlists.forEach((item: Candidate) => defaultBin.set(item.id, item));
         }
         if (Array.isArray(data.monitoredClips)) {
           data.monitoredClips.forEach((item: MonitoredClip) => this.monitoredClips.set(item.id, item));
@@ -106,8 +172,14 @@ class Store {
       if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
       }
+      const serializedBins: Record<string, Candidate[]> = {};
+      for (const [pid, bin] of this.projectShortlists.entries()) {
+        serializedBins[pid] = Array.from(bin.values());
+      }
       const data = {
-        shortlists: Array.from(this.shortlists.values()),
+        projects: Array.from(this.projects.values()),
+        projectShortlists: serializedBins,
+        shortlists: Array.from(this.getProjectBin('default').values()),
         monitoredClips: Array.from(this.monitoredClips.values()),
         updatedAt: new Date().toISOString()
       };
@@ -117,24 +189,71 @@ class Store {
     }
   }
 
+  // Project methods
+  getProjects(): Project[] {
+    return Array.from(this.projects.values());
+  }
+
+  createProject(name: string, client?: string, frameRate: number = 24): Project {
+    const id = `proj-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+    const now = new Date().toISOString();
+    const proj: Project = {
+      id,
+      name: name.trim() || 'Untitled Production',
+      client: client?.trim() || 'Editorial Unit',
+      frame_rate: frameRate,
+      created_at: now,
+      updated_at: now
+    };
+    this.projects.set(id, proj);
+    this.projectShortlists.set(id, new Map());
+    this.persist();
+    return proj;
+  }
+
+  deleteProject(projectId: string): boolean {
+    if (!projectId || projectId === 'default') return false;
+    const deleted = this.projects.delete(projectId);
+    this.projectShortlists.delete(projectId);
+    this.persist();
+    return deleted;
+  }
+
   // Shortlist methods
-  getShortlist(): Candidate[] {
-    return Array.from(this.shortlists.values());
+  getShortlist(projectId: string = 'default'): Candidate[] {
+    return Array.from(this.getProjectBin(projectId).values());
   }
 
-  getShortlistById(id: string): Candidate | undefined {
-    return this.shortlists.get(id);
+  getShortlistById(id: string, projectId: string = 'default'): Candidate | undefined {
+    return this.getProjectBin(projectId).get(id);
   }
 
-  addToShortlist(candidate: Candidate): Candidate {
-    const item = { ...candidate, saved_at: new Date().toISOString() };
-    this.shortlists.set(candidate.id, item);
+  addToShortlist(candidate: Candidate, projectId: string = 'default'): Candidate {
+    const pid = candidate.project_id || projectId || 'default';
+    const bin = this.getProjectBin(pid);
+    const item = { ...candidate, project_id: pid, saved_at: new Date().toISOString() };
+    bin.set(candidate.id, item);
+    const proj = this.projects.get(pid);
+    if (proj) {
+      proj.updated_at = new Date().toISOString();
+    }
     this.persist();
     return item;
   }
 
-  removeFromShortlist(id: string): boolean {
-    const deleted = this.shortlists.delete(id);
+  updateShortlistItem(id: string, patch: Partial<Candidate>, projectId: string = 'default'): Candidate | null {
+    const bin = this.getProjectBin(projectId);
+    const existing = bin.get(id);
+    if (!existing) return null;
+    const updated = { ...existing, ...patch, id: existing.id, project_id: projectId };
+    bin.set(id, updated);
+    this.persist();
+    return updated;
+  }
+
+  removeFromShortlist(id: string, projectId: string = 'default'): boolean {
+    const bin = this.getProjectBin(projectId);
+    const deleted = bin.delete(id);
     this.persist();
     return deleted;
   }
@@ -166,10 +285,11 @@ class Store {
     };
     this.monitoredClips.set(monitorId, monitored);
     
-    if (this.shortlists.has(candidate.id)) {
-      const c = this.shortlists.get(candidate.id)!;
+    const bin = this.getProjectBin(candidate.project_id || 'default');
+    if (bin.has(candidate.id)) {
+      const c = bin.get(candidate.id)!;
       c.monitored = true;
-      this.shortlists.set(c.id, c);
+      bin.set(c.id, c);
     }
 
     this.persist();
