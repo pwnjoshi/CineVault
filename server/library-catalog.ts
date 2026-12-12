@@ -327,5 +327,5 @@ export function searchCuratedLibrary(query: string, filters: any = {}): CuratedL
     .sort((a, b) => b.score - a.score)
     .map(x => x.item);
 
-  return matched.length > 0 ? matched : pool.slice(0, 6);
+  return matched;
 }

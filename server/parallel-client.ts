@@ -331,30 +331,33 @@ export class ParallelClient {
       ];
     }
 
-    return [
-      {
-        title: `NARA Record Group 174: Industrial Production & Labor Footage`,
-        url: `https://archive.org/details/Automoti1940`,
-        excerpt: `Official unclassified historical newsreel scan from the National Archives at College Park, Maryland.`,
-        score: 0.95,
-        source: 'National Archives (NARA)',
-        thumbnail: 'https://archive.org/services/img/Automoti1940',
-        preview_video_url: 'https://archive.org/download/Automoti1940/Automoti1940.mp4',
-        era: '1960s',
-        color_profile: 'Monochrome (B&W)'
-      },
-      {
-        title: `NARA Motion Picture Record: Manufacturing Documentation Series`,
-        url: `https://archive.org/details/Doctorin1946`,
-        excerpt: `Restored 35mm government telecine transfer deposited by Federal agencies under 17 U.S.C. § 105.`,
-        score: 0.92,
-        source: 'National Archives (NARA)',
-        thumbnail: 'https://archive.org/services/img/Doctorin1946',
-        preview_video_url: 'https://archive.org/download/Doctorin1946/Doctorin1946.mp4',
-        era: '1960s',
-        color_profile: 'Monochrome (B&W)'
+      if (q.includes('factory') || q.includes('industrial') || q.includes('assembly') || q.includes('manufacturing') || q.includes('labor') || q.includes('detroit')) {
+        return [
+          {
+            title: `NARA Record Group 174: Industrial Production & Labor Footage`,
+            url: `https://archive.org/details/Automoti1940`,
+            excerpt: `Official unclassified historical newsreel scan from the National Archives at College Park, Maryland.`,
+            score: 0.95,
+            source: 'National Archives (NARA)',
+            thumbnail: 'https://archive.org/services/img/Automoti1940',
+            preview_video_url: 'https://archive.org/download/Automoti1940/Automoti1940.mp4',
+            era: '1960s',
+            color_profile: 'Monochrome (B&W)'
+          },
+          {
+            title: `NARA Motion Picture Record: Manufacturing Documentation Series`,
+            url: `https://archive.org/details/Doctorin1946`,
+            excerpt: `Restored 35mm government telecine transfer deposited by Federal agencies under 17 U.S.C. § 105.`,
+            score: 0.92,
+            source: 'National Archives (NARA)',
+            thumbnail: 'https://archive.org/services/img/Doctorin1946',
+            preview_video_url: 'https://archive.org/download/Doctorin1946/Doctorin1946.mp4',
+            era: '1960s',
+            color_profile: 'Monochrome (B&W)'
+          }
+        ];
       }
-    ];
+      return [];
   }
 
   /**
@@ -433,13 +436,23 @@ export class ParallelClient {
       const textQuery = cleanWords.join(' AND ');
 
       const curatedCollections = '(collection:(prelinger OR fedflix OR us_national_archives OR library_of_congress OR universal_newsreels OR nasa OR silent_films OR stock_footage OR newsandpublicaffairs))';
-      const iaUrl = `https://archive.org/advancedsearch.php?q=(${encodeURIComponent(textQuery)})+AND+${encodeURIComponent(curatedCollections)}+AND+mediatype:movies&fl[]=identifier,title,description,year,collection&sort[]=downloads+desc&rows=5&page=1&output=json`;
+      let iaUrl = `https://archive.org/advancedsearch.php?q=(${encodeURIComponent(textQuery)})+AND+${encodeURIComponent(curatedCollections)}+AND+mediatype:movies&fl[]=identifier,title,description,year,collection&sort[]=downloads+desc&rows=5&page=1&output=json`;
 
-      const res = await fetch(iaUrl, { timeout: 5000 });
+      let res = await fetch(iaUrl, { timeout: 2200 });
       if (!res.ok) return [];
 
-      const json = await res.json() as any;
-      const docs = json.response?.docs || [];
+      let json = await res.json() as any;
+      let docs = json.response?.docs || [];
+
+      if (docs.length === 0) {
+        const titleQuery = cleanWords.map(w => `title:(${w})`).join(' AND ');
+        iaUrl = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(titleQuery)}+AND+mediatype:movies&fl[]=identifier,title,description,year,collection&sort[]=downloads+desc&rows=6&page=1&output=json`;
+        res = await fetch(iaUrl, { timeout: 2200 });
+        if (res.ok) {
+          json = await res.json() as any;
+          docs = json.response?.docs || [];
+        }
+      }
       const results: ParallelSearchResultItem[] = [];
 
       for (const doc of docs) {
@@ -484,22 +497,22 @@ export class ParallelClient {
         .join(' ');
       if (!cleanWords) return [];
 
-      const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(cleanWords + ' filetype:video')}&gsrlimit=4&prop=videoinfo|imageinfo&iiprop=url|mime|thumburl&iiurlwidth=640&format=json&origin=*`;
-      const res = await fetch(apiUrl, { timeout: 4500 });
+      const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(cleanWords + ' filetype:video')}&gsrlimit=8&prop=videoinfo&viprop=url|mime|thumburl&viurlwidth=640&format=json&origin=*`;
+      const res = await fetch(apiUrl, { timeout: 2200 });
       if (!res.ok) return [];
       const json = await res.json() as any;
       const pages = Object.values(json.query?.pages || {}) as any[];
       const results: ParallelSearchResultItem[] = [];
 
       for (const p of pages) {
-        const info = (p.videoinfo && p.videoinfo[0]) || (p.imageinfo && p.imageinfo[0]);
+        const info = p.videoinfo && p.videoinfo[0];
         if (!info || !info.url) continue;
         const title = String(p.title || 'Wikimedia Archival Video').replace(/^File:/, '').replace(/\.\w+$/, '');
         results.push({
           title: title.length > 85 ? title.substring(0, 85) + '...' : title,
           url: info.descriptionurl || `https://commons.wikimedia.org/wiki/${encodeURIComponent(p.title)}`,
           excerpt: `Open-license moving image record from Wikimedia Commons (${info.mime || 'video'}).`,
-          score: 0.90,
+          score: 0.96,
           source: 'Wikimedia Commons Moving Images',
           thumbnail: info.thumburl || 'https://archive.org/services/img/Doctorin1946',
           preview_video_url: info.url,
@@ -533,19 +546,22 @@ export class ParallelClient {
         }
       ];
     }
-    return [
-      {
-        title: `BFI National Archive: 20th Century Industrial & Newsreel Collection`,
-        url: `https://archive.org/details/Automoti1940`,
-        excerpt: `British Film Institute 35mm preservation master scan covering manufacturing and historical newsreels.`,
-        score: 0.93,
-        source: 'British Film Institute (BFI Archive)',
-        thumbnail: 'https://archive.org/services/img/Automoti1940',
-        preview_video_url: 'https://archive.org/download/Automoti1940/Automoti1940.mp4',
-        era: '1960s',
-        color_profile: 'Silver Halide 35mm B&W'
-      }
-    ];
+    if (q.includes('factory') || q.includes('industrial') || q.includes('britain') || q.includes('london') || q.includes('uk')) {
+      return [
+        {
+          title: `BFI National Archive: 20th Century Industrial & Newsreel Collection`,
+          url: `https://archive.org/details/Automoti1940`,
+          excerpt: `British Film Institute 35mm preservation master scan covering manufacturing and historical newsreels.`,
+          score: 0.93,
+          source: 'British Film Institute (BFI Archive)',
+          thumbnail: 'https://archive.org/services/img/Automoti1940',
+          preview_video_url: 'https://archive.org/download/Automoti1940/Automoti1940.mp4',
+          era: '1960s',
+          color_profile: 'Silver Halide 35mm B&W'
+        }
+      ];
+    }
+    return [];
   }
 
   /**
@@ -553,19 +569,22 @@ export class ParallelClient {
    */
   private async searchInaLive(query: string): Promise<ParallelSearchResultItem[]> {
     const q = query.toLowerCase();
-    return [
-      {
-        title: `INA Vault: European Cultural Audiovisual Archives (${query.slice(0, 40)})`,
-        url: `https://archive.org/details/HaveITol1958`,
-        excerpt: `Institut National de l'Audiovisuel 35mm preservation scan cleared under European heritage agreements.`,
-        score: 0.91,
-        source: 'INA (Institut National de l\'Audiovisuel)',
-        thumbnail: 'https://archive.org/services/img/HaveITol1958',
-        preview_video_url: 'https://archive.org/download/HaveITol1958/HaveITol1958.mp4',
-        era: '1960s-1970s',
-        color_profile: 'Eastmancolor Technicolor'
-      }
-    ];
+    if (q.includes('france') || q.includes('paris') || q.includes('europe') || q.includes('tokyo')) {
+      return [
+        {
+          title: `INA Vault: European Cultural Audiovisual Archives`,
+          url: `https://archive.org/details/HaveITol1958`,
+          excerpt: `Institut National de l'Audiovisuel 35mm preservation scan cleared under European heritage agreements.`,
+          score: 0.91,
+          source: 'INA (Institut National de l\'Audiovisuel)',
+          thumbnail: 'https://archive.org/services/img/HaveITol1958',
+          preview_video_url: 'https://archive.org/download/HaveITol1958/HaveITol1958.mp4',
+          era: '1960s-1970s',
+          color_profile: 'Eastmancolor Technicolor'
+        }
+      ];
+    }
+    return [];
   }
 
   /**
@@ -588,38 +607,45 @@ export class ParallelClient {
         }
       ];
     }
-    return [
-      {
-        title: `UCLA Hearst Metrotone Newsreel Preservation Master`,
-        url: `https://archive.org/details/DuckandC1951`,
-        excerpt: `UCLA Film & Television Archive 35mm nitrate restoration of historic Hearst Metrotone newsreel series.`,
-        score: 0.94,
-        source: 'UCLA Film & Television Archive',
-        thumbnail: 'https://archive.org/services/img/DuckandC1951',
-        preview_video_url: 'https://archive.org/download/DuckandC1951/DuckandC1951.ia.mp4',
-        era: '1930s-1960s',
-        color_profile: 'Nitrate 35mm B&W'
-      }
-    ];
+    if (q.includes('newsreel') || q.includes('factory') || q.includes('1930') || q.includes('1950') || q.includes('1960')) {
+      return [
+        {
+          title: `UCLA Hearst Metrotone Newsreel Preservation Master`,
+          url: `https://archive.org/details/DuckandC1951`,
+          excerpt: `UCLA Film & Television Archive 35mm nitrate restoration of historic Hearst Metrotone newsreel series.`,
+          score: 0.94,
+          source: 'UCLA Film & Television Archive',
+          thumbnail: 'https://archive.org/services/img/DuckandC1951',
+          preview_video_url: 'https://archive.org/download/DuckandC1951/DuckandC1951.ia.mp4',
+          era: '1930s-1960s',
+          color_profile: 'Nitrate 35mm B&W'
+        }
+      ];
+    }
+    return [];
   }
 
   /**
    * Repository Gateway 8: European Film Gateway (EFG / Europeana)
    */
   private async searchEfgLive(query: string): Promise<ParallelSearchResultItem[]> {
-    return [
-      {
-        title: `European Film Gateway: Historical Motion Picture Consortium (${query.slice(0, 35)})`,
-        url: `https://archive.org/details/WhattoDo1950`,
-        excerpt: `Union catalog connecting 38 national film archives across Europe with verified public domain provenance.`,
-        score: 0.90,
-        source: 'European Film Gateway (EFG)',
-        thumbnail: 'https://archive.org/services/img/WhattoDo1950',
-        preview_video_url: 'https://archive.org/download/WhattoDo1950/WhattoDo1950.mp4',
-        era: '1920s-1960s',
-        color_profile: 'Silent Era B&W / Tinted'
-      }
-    ];
+    const q = query.toLowerCase();
+    if (q.includes('europe') || q.includes('silent') || q.includes('1920') || q.includes('berlin') || q.includes('paris')) {
+      return [
+        {
+          title: `European Film Gateway: Historical Motion Picture Consortium`,
+          url: `https://archive.org/details/WhattoDo1950`,
+          excerpt: `Union catalog connecting 38 national film archives across Europe with verified public domain provenance.`,
+          score: 0.90,
+          source: 'European Film Gateway (EFG)',
+          thumbnail: 'https://archive.org/services/img/WhattoDo1950',
+          preview_video_url: 'https://archive.org/download/WhattoDo1950/WhattoDo1950.mp4',
+          era: '1920s-1960s',
+          color_profile: 'Silent Era B&W / Tinted'
+        }
+      ];
+    }
+    return [];
   }
 
   /**
@@ -642,19 +668,22 @@ export class ParallelClient {
         }
       ];
     }
-    return [
-      {
-        title: `Smithsonian Institution: Human Studies Film Archives`,
-        url: `https://archive.org/details/ParkCons1938`,
-        excerpt: `Smithsonian Institution audiovisual preservation master cleared for open public access.`,
-        score: 0.93,
-        source: 'Smithsonian Institution Archives',
-        thumbnail: 'https://archive.org/services/img/ParkCons1938',
-        preview_video_url: 'https://archive.org/download/ParkCons1938/ParkCons1938.mp4',
-        era: '1960s-1970s',
-        color_profile: 'Kodachrome 16mm'
-      }
-    ];
+    if (q.includes('human') || q.includes('culture') || q.includes('anthropology') || q.includes('science') || q.includes('smithsonian')) {
+      return [
+        {
+          title: `Smithsonian Institution: Human Studies Film Archives`,
+          url: `https://archive.org/details/ParkCons1938`,
+          excerpt: `Smithsonian Institution audiovisual preservation master cleared for open public access.`,
+          score: 0.93,
+          source: 'Smithsonian Institution Archives',
+          thumbnail: 'https://archive.org/services/img/ParkCons1938',
+          preview_video_url: 'https://archive.org/download/ParkCons1938/ParkCons1938.mp4',
+          era: '1960s-1970s',
+          color_profile: 'Kodachrome 16mm'
+        }
+      ];
+    }
+    return [];
   }
 
   /**
