@@ -19,7 +19,11 @@ import {
   searchByImage,
   fetchMcpManifest,
   executeMcpTool,
-  runStudioCopilot
+  runStudioCopilot,
+  reorderShortlist,
+  alignAudioToTimeline,
+  checkoutLicense,
+  fetchLicenses
 } from '@/lib/api';
 import VideoPlayerModal from '@/components/VideoPlayerModal';
 import LegalCertificateModal from '@/components/LegalCertificateModal';
@@ -87,6 +91,13 @@ function DashboardContent() {
   const [mcpOutput, setMcpOutput] = useState<string>('');
   const [mcpRunningTool, setMcpRunningTool] = useState<string | null>(null);
 
+  // Compare pinning, Voiceover Aligner, & Licensing state
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [voiceoverText, setVoiceoverText] = useState(`[00:00:00 - 00:00:10] Saturn V vents LOX vapor on Pad 39A as Apollo 11 prepares for liftoff.\n[00:00:10 - 00:00:22] Inside Detroit assembly plants, workers operate heavy stamping presses in 1962.`);
+  const [audioAlignResult, setAudioAlignResult] = useState<any>(null);
+  const [audioAlignLoading, setAudioAlignLoading] = useState(false);
+  const [issuedLicenses, setIssuedLicenses] = useState<Record<string, { certificate_id: string; transaction_id: string; receipt_url: string }>>({});
+
   // Script to timeline state
   const [screenplay, setScreenplay] = useState(`SCENE 1: INT. CAPE CANAVERAL LAUNCH CONTROL - 1969 - DAWN
 NASA flight controllers monitor telemetry screens as Saturn V vents LOX vapor on Pad 39A.
@@ -147,6 +158,21 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
     fetchShortlist(activeProjectId)
       .then(items => setShortlist(items))
       .catch(() => {});
+    fetchLicenses(activeProjectId)
+      .then(recs => {
+        const map: Record<string, any> = {};
+        recs.forEach((r: any) => {
+          if (r.clip_id && !map[r.clip_id]) {
+            map[r.clip_id] = {
+              certificate_id: r.certificate_id,
+              transaction_id: r.transaction_id,
+              receipt_url: `/api/licensing/receipt?tx=${r.transaction_id}`
+            };
+          }
+        });
+        setIssuedLicenses(map);
+      })
+      .catch(() => {});
   }, [activeProjectId]);
 
   // Live SSE sync with Premiere Pro UXP panel and other tabs
@@ -155,7 +181,7 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
     es.onmessage = (evt) => {
       try {
         const msg = JSON.parse(evt.data);
-        if (msg.type === 'shortlist_added' || msg.type === 'shortlist_removed' || msg.type === 'shortlist_updated') {
+        if (msg.type === 'shortlist_added' || msg.type === 'shortlist_removed' || msg.type === 'shortlist_updated' || msg.type === 'shortlist_reordered') {
           const pid = msg.data?.project_id || 'default';
           if (pid === activeProjectId && Array.isArray(msg.data?.shortlist)) {
             setShortlist(msg.data.shortlist);
@@ -338,6 +364,75 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
     } finally {
       setMcpRunningTool(null);
     }
+  };
+
+  const toggleComparePin = (id: string) => {
+    setCompareIds(prev => (prev.includes(id) ? prev.filter(x => x !== id) : [...prev.slice(-3), id]));
+  };
+
+  const handleMoveBinClip = async (idx: number, dir: -1 | 1) => {
+    const target = idx + dir;
+    if (target < 0 || target >= shortlist.length) return;
+    const copy = [...shortlist];
+    [copy[idx], copy[target]] = [copy[target], copy[idx]];
+    setShortlist(copy);
+    try {
+      await reorderShortlist(copy.map(c => c.id), activeProjectId);
+    } catch {
+      // keep optimistic order
+    }
+  };
+
+  const handleCheckoutLicense = async (clip: ArchivalCandidate) => {
+    try {
+      const res = await checkoutLicense(clip, activeProjectId);
+      const ag = res?.data?.license_agreement;
+      if (ag) {
+        setIssuedLicenses(prev => ({
+          ...prev,
+          [clip.id]: {
+            certificate_id: ag.certificate_id,
+            transaction_id: ag.transaction_id,
+            receipt_url: res?.data?.download_urls?.invoice_receipt || `/api/licensing/receipt?tx=${ag.transaction_id}`
+          }
+        }));
+        showNotification(`Cleared "${clip.title.substring(0, 22)}..." (${ag.certificate_id})`);
+      }
+    } catch {
+      showNotification('Licensing checkout failed');
+    }
+  };
+
+  const handleAlignAudio = async () => {
+    if (!voiceoverText.trim()) return;
+    setAudioAlignLoading(true);
+    try {
+      const res = await alignAudioToTimeline(voiceoverText, 'Studio Voiceover Track');
+      setAudioAlignResult(res);
+      showNotification(`Aligned ${res.scenes?.length || 0} voiceover cues to archival B-roll`);
+    } catch {
+      showNotification('Voiceover alignment failed');
+    } finally {
+      setAudioAlignLoading(false);
+    }
+  };
+
+  const computeTotalBinRuntime = () => {
+    let totalSec = 0;
+    shortlist.forEach(c => {
+      const toSec = (tc?: string | null) => {
+        if (!tc) return 0;
+        const p = tc.split(':').map(Number);
+        if (p.length !== 4 || p.some(isNaN)) return 0;
+        return p[0] * 3600 + p[1] * 60 + p[2] + p[3] / 24;
+      };
+      const inS = toSec(c.timecode_in || '00:00:00:00');
+      const outS = toSec(c.timecode_out || '00:00:30:00');
+      totalSec += outS > inS ? (outS - inS) : 30;
+    });
+    const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+    const ss = String(Math.floor(totalSec % 60)).padStart(2, '0');
+    return `00:${mm}:${ss}:00`;
   };
 
   const handleDeconstructScript = async () => {
@@ -673,6 +768,17 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
                         >
                           Viewfinder
                         </button>
+                        <button
+                          onClick={(e) => { e.stopPropagation(); toggleComparePin(clip.id); }}
+                          className={`rounded border px-2 py-1.5 text-[11px] font-medium transition ${
+                            compareIds.includes(clip.id)
+                              ? 'border-sky-500 bg-sky-500/15 text-sky-700 dark:text-sky-300'
+                              : 'border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                          }`}
+                          title="Pin clip for side-by-side Spec Comparison"
+                        >
+                          {compareIds.includes(clip.id) ? 'Pinned' : 'Compare'}
+                        </button>
                         <button 
                           onClick={(e) => { e.stopPropagation(); addToShortlist(clip); }}
                           className="flex-1 rounded bg-orange-50 dark:bg-orange-600/15 border border-orange-200 dark:border-orange-500/30 py-1.5 text-center text-[11px] font-medium text-orange-600 dark:text-orange-400 hover:bg-orange-100 dark:hover:bg-orange-600/25 transition"
@@ -887,7 +993,9 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
               <div className="flex flex-wrap justify-between items-center border-b border-slate-100 dark:border-white/[0.08] pb-3 gap-2">
                 <div>
                   <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Project Production Bin</h3>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">{shortlist.length} Assets &bull; Total Licensing: <strong className="text-emerald-600 dark:text-emerald-400 font-normal">$0.00 (Public Domain Exemption)</strong></span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
+                    {shortlist.length} Assets &bull; Trimmed Runtime: <strong className="text-orange-600 dark:text-orange-400 font-normal">{computeTotalBinRuntime()}</strong> &bull; Verified PD: <strong className="text-emerald-600 dark:text-emerald-400 font-normal">{shortlist.filter(c => c.pd_claim === 'verified').length}/{shortlist.length}</strong>
+                  </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <a href={`/api/shortlist/export?format=xml&projectId=${encodeURIComponent(activeProjectId)}`} target="_blank" rel="noreferrer" className="rounded-lg bg-orange-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-orange-500 transition shadow-sm">
@@ -911,16 +1019,38 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
                 </div>
               ) : (
                 <div className="flex flex-col gap-2">
-                  {shortlist.map(clip => (
-                    <div key={clip.id} className="flex items-center justify-between rounded-lg border border-slate-200 dark:border-white/[0.06] bg-slate-50 dark:bg-black/25 p-3 text-xs gap-3">
-                      <div className="flex items-center gap-3 min-w-0">
+                  {shortlist.map((clip, idx) => {
+                    const lic = issuedLicenses[clip.id];
+                    return (
+                    <div key={clip.id} className="flex flex-wrap items-center justify-between rounded-lg border border-slate-200 dark:border-white/[0.06] bg-slate-50 dark:bg-black/25 p-3 text-xs gap-3">
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div className="flex flex-col gap-0.5 shrink-0">
+                          <button
+                            onClick={() => handleMoveBinClip(idx, -1)}
+                            disabled={idx === 0}
+                            className="rounded border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 px-1.5 py-0.5 text-[9px] font-mono text-slate-600 dark:text-slate-300 disabled:opacity-30"
+                            title="Move Up in Sequence"
+                          >
+                            &uarr;
+                          </button>
+                          <button
+                            onClick={() => handleMoveBinClip(idx, 1)}
+                            disabled={idx === shortlist.length - 1}
+                            className="rounded border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 px-1.5 py-0.5 text-[9px] font-mono text-slate-600 dark:text-slate-300 disabled:opacity-30"
+                            title="Move Down in Sequence"
+                          >
+                            &darr;
+                          </button>
+                        </div>
                         <img src={clip.thumbnail_url} alt="" className="w-14 h-10 object-cover rounded bg-black shrink-0" />
                         <div className="min-w-0">
-                          <h4 className="font-semibold text-slate-900 dark:text-white truncate">{clip.title}</h4>
+                          <h4 className="font-semibold text-slate-900 dark:text-white truncate">#{idx + 1} {clip.title}</h4>
                           <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">
                             <span>{clip.source_name}</span>
                             <span>&bull;</span>
-                            <strong className="text-emerald-600 dark:text-emerald-400 font-normal">17 U.S.C. § 105 CLEARED</strong>
+                            <strong className="text-emerald-600 dark:text-emerald-400 font-normal">
+                              {clip.pd_claim === 'verified' ? '17 U.S.C. § 105 CLEARED' : (clip.price || 'COMMERCIAL')}
+                            </strong>
                             {(clip.timecode_in || clip.timecode_out) && (
                               <span className="rounded bg-orange-500/10 px-1.5 py-0.5 text-[10px] text-orange-600 dark:text-orange-400">
                                 {clip.timecode_in || '00:00:00:00'} &rarr; {clip.timecode_out || '00:00:30:00'}
@@ -931,10 +1061,28 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
                                 {clip.lut_preset}
                               </span>
                             )}
+                            {lic && (
+                              <a
+                                href={lic.receipt_url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="rounded bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.5 text-[10px] text-emerald-700 dark:text-emerald-300 hover:underline"
+                              >
+                                {lic.certificate_id} &#8599;
+                              </a>
+                            )}
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 shrink-0">
+                        {!lic && (
+                          <button
+                            onClick={() => handleCheckoutLicense(clip)}
+                            className="rounded border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 transition"
+                          >
+                            Clear / License
+                          </button>
+                        )}
                         <button 
                           onClick={() => setActiveModalCandidate(clip)}
                           className="rounded border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition"
@@ -949,7 +1097,8 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
                         </button>
                       </div>
                     </div>
-                  ))}
+                  );
+                  })}
                 </div>
               )}
             </div>
@@ -957,15 +1106,34 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
         )}
 
         {/* TAB 4: COMPARE MATRIX */}
-        {activeTab === 'compare' && (
+        {activeTab === 'compare' && (() => {
+          const comparePool = compareIds.length > 0
+            ? candidates.filter(c => compareIds.includes(c.id))
+            : candidates.slice(0, 3);
+          return (
           <div className="flex-1 p-6 flex flex-col gap-6 max-w-5xl mx-auto w-full">
             <div className="rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#16181e] p-5 shadow-sm overflow-x-auto">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Archival Technical Comparison Matrix</h3>
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Archival Technical Comparison Matrix</h3>
+                  <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                    {compareIds.length > 0 ? `Comparing ${comparePool.length} pinned clips` : 'Showing top 3 catalog results (pin clips in Catalog with "Compare")'}
+                  </span>
+                </div>
+                {compareIds.length > 0 && (
+                  <button
+                    onClick={() => setCompareIds([])}
+                    className="rounded border border-slate-200 dark:border-white/10 px-2.5 py-1 text-[11px] font-mono text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition"
+                  >
+                    Clear Pins
+                  </button>
+                )}
+              </div>
               <table className="w-full border-collapse text-left text-xs font-sans">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-white/[0.08] text-slate-500 dark:text-slate-400 font-mono">
                     <th className="p-3">Specification</th>
-                    {candidates.slice(0, 3).map(c => (
+                    {comparePool.map(c => (
                       <th key={c.id} className="p-3 text-slate-900 dark:text-white font-semibold max-w-[200px] truncate">{c.title}</th>
                     ))}
                   </tr>
@@ -973,47 +1141,115 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
                 <tbody className="divide-y divide-slate-100 dark:divide-white/[0.04] text-slate-600 dark:text-slate-300">
                   <tr>
                     <td className="p-3 font-medium text-slate-500 dark:text-slate-400">Institutional Vault</td>
-                    {candidates.slice(0, 3).map(c => <td key={c.id} className="p-3">{c.source_name}</td>)}
+                    {comparePool.map(c => <td key={c.id} className="p-3">{c.source_name}</td>)}
                   </tr>
                   <tr>
                     <td className="p-3 font-medium text-slate-500 dark:text-slate-400">Statutory Rights</td>
-                    {candidates.slice(0, 3).map(c => <td key={c.id} className="p-3 font-semibold text-emerald-600 dark:text-emerald-400">17 U.S.C. § 105 (Verified)</td>)}
+                    {comparePool.map(c => (
+                      <td key={c.id} className={`p-3 font-semibold ${c.pd_claim === 'verified' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
+                        {c.pd_claim === 'verified' ? '17 U.S.C. § 105 (Verified)' : 'Commercial / Audit Required'}
+                      </td>
+                    ))}
                   </tr>
                   <tr>
                     <td className="p-3 font-medium text-slate-500 dark:text-slate-400">Telecine Resolution</td>
-                    {candidates.slice(0, 3).map(c => <td key={c.id} className="p-3">{c.resolution || '1080p Telecine'}</td>)}
+                    {comparePool.map(c => <td key={c.id} className="p-3">{c.resolution || '1080p Telecine'}</td>)}
+                  </tr>
+                  <tr>
+                    <td className="p-3 font-medium text-slate-500 dark:text-slate-400">Era &amp; Color</td>
+                    {comparePool.map(c => <td key={c.id} className="p-3 font-mono text-[11px]">{c.era || 'Archival'} &bull; {c.color_profile || 'Standard'}</td>)}
                   </tr>
                   <tr>
                     <td className="p-3 font-medium text-slate-500 dark:text-slate-400">Licensing Fee</td>
-                    {candidates.slice(0, 3).map(c => <td key={c.id} className="p-3 font-semibold text-emerald-600 dark:text-emerald-400">$0.00 (Public Domain)</td>)}
+                    {comparePool.map(c => <td key={c.id} className="p-3 font-semibold text-emerald-600 dark:text-emerald-400">{c.price || '$0.00 (Public Domain)'}</td>)}
                   </tr>
                 </tbody>
               </table>
             </div>
           </div>
-        )}
+          );
+        })()}
 
-        {/* TAB 5: AUDIO FOLEY */}
+        {/* TAB 5: AUDIO FOLEY & VOICEOVER ALIGNER */}
         {activeTab === 'audio' && (
-          <div className="flex-1 p-6 flex flex-col gap-6 max-w-4xl mx-auto w-full">
+          <div className="flex-1 p-6 flex flex-col gap-6 max-w-4xl mx-auto w-full pb-20">
+            {/* Voiceover-to-B-Roll Aligner */}
+            <div className="rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#16181e] p-5 shadow-sm flex flex-col gap-3">
+              <div>
+                <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-orange-600 dark:text-orange-400">AUDIO-TO-TIMELINE ENGINE</span>
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">Voiceover Transcript &rarr; B-Roll Alignment</h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Paste timecoded voiceover narration to align archival B-roll shots automatically.</p>
+              </div>
+              <textarea
+                rows={3}
+                value={voiceoverText}
+                onChange={(e) => setVoiceoverText(e.target.value)}
+                className="w-full rounded-lg border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-black/40 p-3 font-mono text-xs text-slate-900 dark:text-slate-200 outline-none focus:border-orange-500/50"
+              />
+              <button
+                onClick={handleAlignAudio}
+                disabled={audioAlignLoading}
+                className="self-start rounded-lg bg-orange-600 px-4 py-2 text-xs font-semibold text-white hover:bg-orange-500 transition disabled:opacity-50"
+              >
+                {audioAlignLoading ? 'Aligning Voiceover...' : 'Align Voiceover to B-Roll'}
+              </button>
+
+              {audioAlignResult?.scenes && (
+                <div className="mt-2 space-y-2 border-t border-slate-100 dark:border-white/[0.08] pt-3">
+                  {audioAlignResult.scenes.map((sc: any) => (
+                    <div key={sc.scene_number} className="rounded-lg border border-slate-200 dark:border-white/[0.06] bg-slate-50 dark:bg-black/25 p-3 text-xs">
+                      <div className="flex items-center justify-between font-mono text-[11px] text-orange-600 dark:text-orange-400">
+                        <span>CUE #{sc.scene_number}: {sc.heading}</span>
+                        <span>{sc.timecode_start} &rarr; {sc.timecode_end}</span>
+                      </div>
+                      <p className="text-slate-600 dark:text-slate-300 italic mt-1">&ldquo;{sc.narration}&rdquo;</p>
+                      {sc.candidates?.[0] && (
+                        <div className="mt-2 flex items-center justify-between rounded bg-white dark:bg-[#16181e] px-2.5 py-1.5 border border-slate-200 dark:border-white/[0.06]">
+                          <span className="truncate font-medium text-slate-900 dark:text-white pr-2">{sc.candidates[0].title}</span>
+                          <button
+                            onClick={() => addToShortlist(sc.candidates[0])}
+                            className="shrink-0 rounded bg-orange-600/15 px-2 py-0.5 text-[10px] font-mono text-orange-600 dark:text-orange-400 hover:bg-orange-600/25"
+                          >
+                            + Add B-Roll
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <div className="rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#16181e] p-5 shadow-sm flex flex-col gap-4">
               <div>
                 <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">SOUND DESIGN BEDS</span>
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">Historical Optical Audio &amp; Room Tone</h3>
               </div>
               {[
-                { title: 'Apollo 11 Air-to-Ground Telemetry Comms (1969)', category: 'Historic Radio Broadcast', duration: '01:45' },
-                { title: 'Detroit Automotive Stamping Plant (1962)', category: 'Industrial Machinery Foley', duration: '02:10' },
-                { title: 'Vintage 16mm Projector Transport & Optical Tone (1970)', category: 'Mechanical Room Tone', duration: '01:15' }
-              ].map((t, idx) => (
-                <div key={idx} className="flex items-center justify-between rounded-lg border border-slate-200 dark:border-white/[0.06] bg-slate-50 dark:bg-black/25 p-4 text-xs">
+                { id: 'audio_apollo_1969', title: 'Apollo 11 Air-to-Ground Telemetry Comms (1969)', category: 'Historic Radio Broadcast', duration: '01:45', source_name: 'NASA Audio Archive' },
+                { id: 'audio_detroit_1962', title: 'Detroit Automotive Stamping Plant (1962)', category: 'Industrial Machinery Foley', duration: '02:10', source_name: 'NARA Sound Collection' },
+                { id: 'audio_projector_1970', title: 'Vintage 16mm Projector Transport & Optical Tone (1970)', category: 'Mechanical Room Tone', duration: '01:15', source_name: 'Prelinger Sound Vault' }
+              ].map((t) => (
+                <div key={t.id} className="flex items-center justify-between rounded-lg border border-slate-200 dark:border-white/[0.06] bg-slate-50 dark:bg-black/25 p-4 text-xs">
                   <div>
                     <span className="text-[10px] font-mono font-medium text-sky-600 dark:text-sky-400 uppercase">{t.category}</span>
                     <h4 className="font-semibold text-slate-900 dark:text-white text-sm mt-0.5">{t.title}</h4>
                     <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">Duration: {t.duration} &bull; 24-bit 48kHz WAV</span>
                   </div>
                   <button 
-                    onClick={() => showNotification(`Added ${t.title} to project bin`)}
+                    onClick={() => addToShortlist({
+                      id: t.id,
+                      title: t.title,
+                      source_name: t.source_name,
+                      source_url: 'https://archive.org/details/Apollo11Audio',
+                      archive_url: 'https://archive.org/details/Apollo11Audio',
+                      pd_claim: 'verified',
+                      price: '$0.00 (Public Domain)',
+                      resolution: '24-bit 48kHz WAV',
+                      duration_formatted: t.duration,
+                      thumbnail_url: 'https://archive.org/services/img/Apollo11Audio',
+                      relevance_score: 0.95
+                    })}
                     className="rounded-lg bg-orange-600 px-3.5 py-1.5 font-semibold text-white shadow-sm hover:bg-orange-500 transition text-xs"
                   >
                     + Sync to Bin

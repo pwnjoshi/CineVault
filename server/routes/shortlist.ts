@@ -106,6 +106,23 @@ router.patch('/:id', (req: Request, res: Response) => {
 });
 
 /**
+ * POST /api/shortlist/reorder
+ * Reorders clips in a project bin so NLE exports match editorial sequence
+ */
+router.post('/reorder', (req: Request, res: Response) => {
+  const { ordered_ids, project_id = 'default' } = req.body || {};
+  if (!Array.isArray(ordered_ids)) {
+    return res.status(400).json({ error: 'ordered_ids array is required' });
+  }
+  const reordered = store.reorderShortlist(ordered_ids, project_id);
+  syncBroadcaster.broadcast('shortlist_reordered', {
+    project_id,
+    shortlist: reordered
+  });
+  return res.status(200).json({ success: true, shortlist: reordered });
+});
+
+/**
  * DELETE /api/shortlist/:id
  * Remove candidate from shortlist
  */

@@ -8,7 +8,8 @@ const router = Router();
  * Renders an official Hollywood E&O Production Legal Clearance Certificate
  */
 router.get('/', (req: Request, res: Response) => {
-  const shortlist = store.getShortlist();
+  const projectId = (req.query.projectId as string) || 'default';
+  const shortlist = store.getShortlist(projectId);
 
   const certId = `CINEVAULT-EO-2026-${Math.floor(100000 + Math.random() * 900000)}`;
   const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });

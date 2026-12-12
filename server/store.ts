@@ -83,10 +83,23 @@ export interface AgentExecutionTrace {
   candidates_count: number;
 }
 
+export interface LicenseRecord {
+  transaction_id: string;
+  certificate_id: string;
+  issued_at: string;
+  project_id: string;
+  clip_id: string;
+  source_url: string;
+  license_tier: string;
+  fees_paid_usd: number;
+  payment_status: string;
+}
+
 class Store {
   private projects: Map<string, Project> = new Map();
   private projectShortlists: Map<string, Map<string, Candidate>> = new Map();
   private monitoredClips: Map<string, MonitoredClip> = new Map();
+  private licenseRecords: LicenseRecord[] = [];
   private executionTraces: AgentExecutionTrace[] = [];
   private cachePath: string;
 
@@ -160,6 +173,9 @@ class Store {
         if (Array.isArray(data.monitoredClips)) {
           data.monitoredClips.forEach((item: MonitoredClip) => this.monitoredClips.set(item.id, item));
         }
+        if (Array.isArray(data.licenseRecords)) {
+          this.licenseRecords = data.licenseRecords;
+        }
       }
     } catch (err) {
       console.warn('[Store] Could not load stored state, starting fresh:', err);
@@ -181,6 +197,7 @@ class Store {
         projectShortlists: serializedBins,
         shortlists: Array.from(this.getProjectBin('default').values()),
         monitoredClips: Array.from(this.monitoredClips.values()),
+        licenseRecords: this.licenseRecords,
         updatedAt: new Date().toISOString()
       };
       fs.writeFileSync(this.cachePath, JSON.stringify(data, null, 2), 'utf-8');
@@ -256,6 +273,33 @@ class Store {
     const deleted = bin.delete(id);
     this.persist();
     return deleted;
+  }
+
+  reorderShortlist(orderedIds: string[], projectId: string = 'default'): Candidate[] {
+    const bin = this.getProjectBin(projectId);
+    const newBin = new Map<string, Candidate>();
+    for (const id of orderedIds) {
+      const item = bin.get(id);
+      if (item) newBin.set(id, item);
+    }
+    for (const [id, item] of bin.entries()) {
+      if (!newBin.has(id)) newBin.set(id, item);
+    }
+    this.projectShortlists.set(projectId || 'default', newBin);
+    this.persist();
+    return Array.from(newBin.values());
+  }
+
+  // Licensing Records
+  addLicenseRecord(record: LicenseRecord): LicenseRecord {
+    this.licenseRecords.unshift(record);
+    this.persist();
+    return record;
+  }
+
+  getLicenseRecords(projectId?: string): LicenseRecord[] {
+    if (!projectId) return this.licenseRecords;
+    return this.licenseRecords.filter(r => r.project_id === projectId);
   }
 
   // Monitor methods

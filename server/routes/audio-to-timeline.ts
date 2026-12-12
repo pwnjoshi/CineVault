@@ -19,8 +19,44 @@ router.post('/', async (req: Request, res: Response) => {
     `;
 
     console.log('[AudioToTimeline] Processing voiceover B-roll alignment for:', audio_name || 'Voiceover Track');
-    
-    // Leverage Gemini agent client script deconstructor to auto-slice audio timestamps & match clips
+
+    // Parse [HH:MM:SS - HH:MM:SS] timestamped voiceover cues if present
+    const lines = String(textToProcess)
+      .split(/\r?\n/)
+      .map(l => l.trim())
+      .filter(Boolean);
+
+    const cueRegex = /^\[(\d{2}:\d{2}:\d{2})\s*[-–]\s*(\d{2}:\d{2}:\d{2})\]\s*(.+)$/;
+    const parsedCues = lines.map(l => l.match(cueRegex)).filter(Boolean) as RegExpMatchArray[];
+
+    if (parsedCues.length > 0) {
+      const scenes = await Promise.all(
+        parsedCues.map(async (m, idx) => {
+          const startTc = `${m[1]}:00`;
+          const endTc = `${m[2]}:00`;
+          const narration = m[3].trim();
+          const searchRes = await geminiAgentClient.orchestrateShotSearch(narration);
+          return {
+            scene_number: idx + 1,
+            heading: `VOICEOVER CUE ${idx + 1}`,
+            narration,
+            timecode_start: startTc,
+            timecode_end: endTc,
+            visual_search_query: narration,
+            candidates: searchRes.candidates.slice(0, 3)
+          };
+        })
+      );
+
+      return res.status(200).json({
+        success: true,
+        audio_title: audio_name || 'Voiceover Narration B-Roll Sequence',
+        total_duration_formatted: scenes[scenes.length - 1]?.timecode_end || '00:00:30:00',
+        scenes
+      });
+    }
+
+    // Fallback to script deconstructor for un-timestamped narration prose
     const result = await geminiAgentClient.deconstructScriptToScenes(textToProcess);
 
     return res.status(200).json({

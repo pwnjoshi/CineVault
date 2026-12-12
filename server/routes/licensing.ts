@@ -1,8 +1,15 @@
 // CineVault Studio - Direct Automated Licensing & Clearance Checkout via Parallel API
 import { Router, Request, Response } from 'express';
 import * as crypto from 'crypto';
+import { store } from '../store';
 
 const router = Router();
+
+router.get('/', (req: Request, res: Response) => {
+  const projectId = req.query.projectId as string | undefined;
+  const records = store.getLicenseRecords(projectId);
+  return res.status(200).json({ success: true, count: records.length, records });
+});
 
 interface CheckoutRequest {
   clip_id: string;
@@ -49,6 +56,19 @@ router.post('/checkout', (req: Request, res: Response) => {
     e_and_o_indemnity_cap_usd: isPublicDomain ? 'Unlimited Statutory Waiver' : '$1,000,000 USD Production Underwritten',
     parallel_verification_token: `par_tok_${crypto.randomBytes(12).toString('hex')}`
   };
+
+  const projectId = (req.body as any).project_id || 'default';
+  store.addLicenseRecord({
+    transaction_id: transactionId,
+    certificate_id: clearanceCertificateId,
+    issued_at: timestamp,
+    project_id: projectId,
+    clip_id,
+    source_url,
+    license_tier,
+    fees_paid_usd: basePrice,
+    payment_status: 'CLEARED_AUTHORIZED'
+  });
 
   return res.json({
     success: true,

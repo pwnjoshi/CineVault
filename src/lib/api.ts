@@ -274,3 +274,52 @@ export async function runStudioCopilot(prompt: string, projectId: string = 'defa
   if (!res.ok) throw new Error('Copilot request failed');
   return res.json();
 }
+
+export async function reorderShortlist(orderedIds: string[], projectId: string = 'default'): Promise<ArchivalCandidate[]> {
+  const res = await fetch('/api/shortlist/reorder', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ordered_ids: orderedIds, project_id: projectId })
+  });
+  if (!res.ok) throw new Error('Failed to reorder shortlist');
+  const data = await res.json();
+  return (data.shortlist || []).map(normalizeCandidate);
+}
+
+export async function alignAudioToTimeline(voiceoverText: string, audioName: string = 'Narration Track'): Promise<any> {
+  const res = await fetch('/api/audio-to-timeline', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ voiceover_text: voiceoverText, audio_name: audioName })
+  });
+  if (!res.ok) throw new Error('Audio-to-timeline alignment failed');
+  return res.json();
+}
+
+export async function checkoutLicense(
+  candidate: ArchivalCandidate,
+  projectId: string = 'default',
+  licenseTier: string = 'editorial_worldwide'
+): Promise<any> {
+  const res = await fetch('/api/licensing/checkout', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      clip_id: candidate.id,
+      source_url: candidate.source_url || candidate.archive_url || 'https://archive.org',
+      project_id: projectId,
+      license_tier: licenseTier,
+      project_title: `CineVault Project (${projectId})`
+    })
+  });
+  if (!res.ok) throw new Error('Licensing checkout failed');
+  return res.json();
+}
+
+export async function fetchLicenses(projectId?: string): Promise<any[]> {
+  const url = projectId ? `/api/licensing?projectId=${encodeURIComponent(projectId)}` : '/api/licensing';
+  const res = await fetch(url);
+  if (!res.ok) return [];
+  const data = await res.json();
+  return data.records || [];
+}
