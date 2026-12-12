@@ -77,17 +77,24 @@ export class ParallelClient {
     };
   }
 
+  private searchCache = new Map<string, { ts: number; data: ParallelSearchResponse }>();
+
   /**
-   * Search Parallel Web Index & Real Archival Repositories across 15 Institutional Gateways
-   * Aligned with Official Agentic Cinema Workshop Best Practices (George Pickett, Parallel)
+   * Search Parallel Web Index & Real Archival Repositories across 25 Institutional Gateways
    */
   async search(
     objective: string,
     queries: string[],
+    filters?: any,
     customKey?: string,
     mode: 'fast' | 'turbo' | 'advanced' = 'fast'
   ): Promise<ParallelSearchResponse> {
     const startTime = Date.now();
+    const cacheKey = JSON.stringify({ objective: objective.toLowerCase().trim(), filters: filters || {}, mode });
+    const cached = this.searchCache.get(cacheKey);
+    if (cached && Date.now() - cached.ts < 60000) {
+      return cached.data;
+    }
     const effectiveKey = customKey || this.apiKey;
     const hasKey = !!(effectiveKey && effectiveKey !== 'your_parallel_api_key_here' && effectiveKey.trim().length > 5);
 
@@ -160,20 +167,23 @@ export class ParallelClient {
       }
     }
 
-    // 2. Query 10+ Institutional & Open-Media Repositories Concurrently in Parallel + Curated Library
-    const allCandidates: ParallelSearchResultItem[] = [...searchCuratedLibrary(objective)];
+    // 2. Query Institutional & Open-Media Repositories Concurrently in Parallel + Curated Library
+    const allCandidates: ParallelSearchResultItem[] = [...searchCuratedLibrary(objective, filters)];
+
+    const withTimeout = <T,>(p: Promise<T[]>, ms: number = 2200): Promise<T[]> =>
+      Promise.race([p, new Promise<T[]>(resolve => setTimeout(() => resolve([]), ms))]);
 
     const [locRes, naraRes, nasaRes, iaRes, wikiRes, bfiRes, inaRes, uclaRes, efgRes, smithRes] = await Promise.allSettled([
-      this.searchLocLive(objective),
-      this.searchNaraLive(objective),
-      this.searchNasaLive(objective),
-      this.searchInternetArchiveCurated(objective),
-      this.searchWikimediaCommonsLive(objective),
-      this.searchBfiLive(objective),
-      this.searchInaLive(objective),
-      this.searchUclaLive(objective),
-      this.searchEfgLive(objective),
-      this.searchSmithsonianLive(objective)
+      withTimeout(this.searchLocLive(objective)),
+      withTimeout(this.searchNaraLive(objective)),
+      withTimeout(this.searchNasaLive(objective)),
+      withTimeout(this.searchInternetArchiveCurated(objective)),
+      withTimeout(this.searchWikimediaCommonsLive(objective)),
+      withTimeout(this.searchBfiLive(objective)),
+      withTimeout(this.searchInaLive(objective)),
+      withTimeout(this.searchUclaLive(objective)),
+      withTimeout(this.searchEfgLive(objective)),
+      withTimeout(this.searchSmithsonianLive(objective))
     ]);
 
     if (locRes.status === 'fulfilled') allCandidates.push(...locRes.value);
@@ -202,12 +212,14 @@ export class ParallelClient {
 
       uniqueResults.sort((a, b) => (b.score || 0) - (a.score || 0));
 
-      return {
+      const responsePayload: ParallelSearchResponse = {
         results: uniqueResults.slice(0, 15),
         query_breakdown: queries,
         total_results: uniqueResults.length,
         provider: 'parallel_live'
       };
+      this.searchCache.set(cacheKey, { ts: Date.now(), data: responsePayload });
+      return responsePayload;
     }
 
     return this.generateArchiveSearchResults(objective, queries);

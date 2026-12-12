@@ -102,17 +102,22 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
     setTimeout(() => setToast(null), 3000);
   };
 
-  const handleSearch = async (searchQuery?: string) => {
+  const handleSearch = async (searchQuery?: string, overrides?: { era?: string; license?: string; color?: string; mode?: string }) => {
     const targetQuery = searchQuery || query;
     if (!targetQuery.trim()) return;
     setLoading(true);
     try {
+      const activeEra = overrides?.era ?? eraFilter;
+      const activeLicense = overrides?.license ?? licenseFilter;
+      const activeColor = overrides?.color ?? colorFilter;
+      const activeMode = overrides?.mode ?? searchMode;
       const filters = {
-        era: eraFilter !== 'all' ? eraFilter : undefined,
-        license_type: licenseFilter !== 'all' ? licenseFilter : undefined,
-        color: colorFilter !== 'all' ? colorFilter : undefined
+        era: activeEra !== 'all' ? activeEra : undefined,
+        rights: activeLicense !== 'all' ? activeLicense : undefined,
+        license_type: activeLicense !== 'all' ? activeLicense : undefined,
+        color: activeColor !== 'all' ? activeColor : undefined
       };
-      const res = await searchArchivalFootage(targetQuery, filters, searchMode);
+      const res = await searchArchivalFootage(targetQuery, filters, activeMode);
       setCandidates(res.candidates);
       if (res.candidates.length > 0) {
         setSelectedCandidate(res.candidates[0]);
@@ -530,7 +535,7 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
                 <div className="flex flex-wrap items-center gap-2 mt-2.5 pt-2.5 border-t border-slate-100 dark:border-white/[0.06] text-[11px]">
                   <select
                     value={eraFilter}
-                    onChange={(e) => setEraFilter(e.target.value)}
+                    onChange={(e) => { setEraFilter(e.target.value); handleSearch(undefined, { era: e.target.value }); }}
                     className="rounded border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-black/30 px-2 py-1 text-slate-700 dark:text-slate-300 outline-none"
                     aria-label="Filter by Era"
                   >
@@ -543,7 +548,7 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
                   </select>
                   <select
                     value={licenseFilter}
-                    onChange={(e) => setLicenseFilter(e.target.value)}
+                    onChange={(e) => { setLicenseFilter(e.target.value); handleSearch(undefined, { license: e.target.value }); }}
                     className="rounded border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-black/30 px-2 py-1 text-slate-700 dark:text-slate-300 outline-none"
                     aria-label="Filter by License"
                   >
@@ -553,7 +558,7 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
                   </select>
                   <select
                     value={colorFilter}
-                    onChange={(e) => setColorFilter(e.target.value)}
+                    onChange={(e) => { setColorFilter(e.target.value); handleSearch(undefined, { color: e.target.value }); }}
                     className="rounded border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-black/30 px-2 py-1 text-slate-700 dark:text-slate-300 outline-none"
                     aria-label="Filter by Color"
                   >

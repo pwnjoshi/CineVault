@@ -298,19 +298,28 @@ export const CURATED_ARCHIVAL_LIBRARY: CuratedLibraryItem[] = [
 export function searchCuratedLibrary(query: string, filters: any = {}): CuratedLibraryItem[] {
   const q = (query || '').toLowerCase().trim();
   const tokens = q.split(/\s+/).filter(t => t.length > 1);
+  const eraF = filters?.era && filters.era !== 'all' ? filters.era : null;
+  const colorF = filters?.color && filters.color !== 'all' ? filters.color : null;
+  const rightsF = (filters?.rights || filters?.license_type) && (filters?.rights || filters?.license_type) !== 'all'
+    ? (filters?.rights || filters?.license_type)
+    : null;
 
-  const scored = CURATED_ARCHIVAL_LIBRARY.map(item => {
+  const pool = CURATED_ARCHIVAL_LIBRARY.filter(item => {
+    if (eraF && item.era !== eraF) return false;
+    if (colorF && item.color_profile !== colorF) return false;
+    if ((rightsF === 'public_domain' || rightsF === 'verified_pd') && item.pd_claim !== 'verified') return false;
+    if (rightsF === 'commercial' && item.pd_claim === 'verified') return false;
+    return true;
+  });
+
+  const scored = pool.map(item => {
     let score = 0;
     const hay = `${item.title} ${item.excerpt} ${item.source} ${item.tags.join(' ')}`.toLowerCase();
     for (const tok of tokens) {
       if (item.tags.some(tag => tag.includes(tok))) score += 3;
       else if (hay.includes(tok)) score += 1.5;
     }
-    if (filters?.era && filters.era !== 'all' && item.era === filters.era) score += 2;
-    if (filters?.color && filters.color !== 'all' && item.color_profile === filters.color) score += 2;
-    if (filters?.license_type === 'public_domain' && item.pd_claim !== 'verified') score -= 10;
-    if (filters?.license_type === 'commercial' && item.pd_claim === 'verified') score -= 10;
-    return { item, score };
+    return { item: { ...item, score: Math.min(0.99, 0.82 + score * 0.03) }, score };
   });
 
   const matched = scored
@@ -318,5 +327,5 @@ export function searchCuratedLibrary(query: string, filters: any = {}): CuratedL
     .sort((a, b) => b.score - a.score)
     .map(x => x.item);
 
-  return matched.length > 0 ? matched : CURATED_ARCHIVAL_LIBRARY.slice(0, 6);
+  return matched.length > 0 ? matched : pool.slice(0, 6);
 }

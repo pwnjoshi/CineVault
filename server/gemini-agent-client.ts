@@ -109,7 +109,7 @@ export class GeminiAgentClient {
     // STEP 2: Parallel Search Tool Call
     const t1 = Date.now();
     console.log(`[GeminiAgentClient] Tool Call -> parallel_search with ${decomposedQueries.length} queries`);
-    const searchResponse = await parallelClient.search(shotQuery, decomposedQueries);
+    const searchResponse = await parallelClient.search(shotQuery, decomposedQueries, filters);
     const searchLatency = Date.now() - t1;
 
     steps.push({
@@ -230,7 +230,7 @@ export class GeminiAgentClient {
         });
       }
       if (filters.rights && filters.rights !== 'all') {
-        if (filters.rights === 'verified_pd') filtered = filtered.filter(c => c.pd_claim === 'verified');
+        if (filters.rights === 'verified_pd' || filters.rights === 'public_domain') filtered = filtered.filter(c => c.pd_claim === 'verified');
         if (filters.rights === 'commercial') filtered = filtered.filter(c => c.pd_claim === 'not_claimed');
       }
       if (filters.color && filters.color !== 'all') {
@@ -239,8 +239,8 @@ export class GeminiAgentClient {
           if (!c.color_profile) return true;
           const colorLower = c.color_profile.toLowerCase();
           return colorLower.includes(filterColorLower) ||
-                 (filterColorLower.includes('monochrome') && (colorLower.includes('b&w') || colorLower.includes('monochrome'))) ||
-                 (filterColorLower.includes('technicolor') && (colorLower.includes('color') || colorLower.includes('technicolor')));
+                 ((filterColorLower === 'bw' || filterColorLower.includes('monochrome')) && (colorLower.includes('b&w') || colorLower.includes('monochrome') || colorLower === 'bw')) ||
+                 ((filterColorLower === 'color' || filterColorLower.includes('technicolor')) && (colorLower.includes('color') || colorLower.includes('technicolor')));
         });
       }
       if (filtered.length > 0) {

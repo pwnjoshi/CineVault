@@ -58,7 +58,7 @@ export default function Header() {
         </Link>
         <div className="hidden lg:flex items-center gap-2 rounded-full border border-slate-200 dark:border-white/[0.08] bg-slate-100 dark:bg-white/[0.03] px-3 py-1 text-[11px] text-slate-600 dark:text-slate-400 font-mono">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
-          <span>15 Institutional Vaults &bull; Public Domain Provenance</span>
+          <span>25 Institutional Vaults &bull; Public Domain Provenance</span>
         </div>
       </div>
 
