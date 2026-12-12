@@ -576,6 +576,20 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
                     <option value="turbo">Mode: Turbo Low-Latency</option>
                     <option value="deep">Mode: Deep Clearance Audit</option>
                   </select>
+                  {(eraFilter !== 'all' || licenseFilter !== 'all' || colorFilter !== 'all') && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEraFilter('all');
+                        setLicenseFilter('all');
+                        setColorFilter('all');
+                        handleSearch(undefined, { era: 'all', license: 'all', color: 'all' });
+                      }}
+                      className="rounded border border-orange-500/30 bg-orange-500/10 px-2.5 py-1 text-[11px] font-mono text-orange-600 dark:text-orange-400 hover:bg-orange-500/20 transition"
+                    >
+                      Reset Filters
+                    </button>
+                  )}
                 </div>
 
                 {/* Director Cue Chips */}
@@ -604,8 +618,17 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
               </div>
 
               {/* Candidates Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-                {candidates.map(clip => {
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 pb-16">
+                {loading ? (
+                  Array.from({ length: 6 }).map((_, idx) => (
+                    <div key={idx} className="rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#16181e] p-3 animate-pulse">
+                      <div className="h-36 w-full rounded-lg bg-slate-200 dark:bg-white/[0.06] mb-3" />
+                      <div className="h-3.5 w-3/4 rounded bg-slate-200 dark:bg-white/[0.06] mb-2" />
+                      <div className="h-3 w-1/2 rounded bg-slate-200 dark:bg-white/[0.04]" />
+                    </div>
+                  ))
+                ) : (
+                  candidates.map(clip => {
                   const thumb = clip.thumbnail_url || 'https://archive.org/services/img/Doctorin1946';
                   const isSelected = selectedCandidate?.id === clip.id;
                   return (
@@ -659,7 +682,7 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
                       </div>
                     </div>
                   );
-                })}
+                }))}
               </div>
 
             </div>

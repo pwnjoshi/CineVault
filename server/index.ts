@@ -161,7 +161,15 @@ app.use(express.static(publicPath, {
 
 // Health check endpoints (both /health and /api/health for panel compat)
 app.get(['/health', '/api/health'], (req, res) => {
-  res.status(200).json({ status: 'ok', time: new Date().toISOString() });
+  res.status(200).json({
+    status: 'ok',
+    service: 'CineVault Studio',
+    version: '2.0.0',
+    vaults_count: 25,
+    mcp_tools_count: 12,
+    uptime_seconds: Math.round(process.uptime()),
+    time: new Date().toISOString()
+  });
 });
 
 // Catch-all for API 404
