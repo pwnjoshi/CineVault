@@ -398,7 +398,7 @@ export default function VideoPlayerModal({ candidate, onClose, onAddToShortlist 
               <span>{added ? 'In Project Bin' : '+ Save to Project Bin'}</span>
             </button>
             <a 
-              href="/premiere/index.html" 
+              href="/premiere" 
               target="_blank" 
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 rounded-lg border border-purple-500/30 bg-purple-500/10 px-3 py-2 font-semibold text-purple-300 hover:bg-purple-500/20 transition"

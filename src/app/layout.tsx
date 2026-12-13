@@ -7,6 +7,15 @@ import { ClerkProvider } from '@clerk/nextjs';
 export const metadata: Metadata = {
   title: 'CineVault Studio by Tech Sangi — Archival Ingest & Rights Clearance',
   description: 'A Tech Sangi product. Search 25 institutional film vaults, verify 17 U.S.C. § 105 public domain clearance, and export native cutlists directly to Premiere Pro and DaVinci Resolve.',
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: '/apple-touch-icon.png',
+  },
 };
 
 export default function RootLayout({
@@ -18,19 +27,19 @@ export default function RootLayout({
 
   return (
     <ClerkProvider publishableKey={clerkPubKey} signInUrl="/sign-in" signUpUrl="/sign-up">
-      <html lang="en" className="dark" suppressHydrationWarning>
+      <html lang="en" className="light" suppressHydrationWarning>
         <head>
           <script
             dangerouslySetInnerHTML={{
               __html: `
                 try {
                   const t = localStorage.getItem('cinevault_theme');
-                  if (t === 'light') {
-                    document.documentElement.classList.remove('dark');
-                    document.documentElement.classList.add('light');
-                  } else {
+                  if (t === 'dark') {
                     document.documentElement.classList.remove('light');
                     document.documentElement.classList.add('dark');
+                  } else {
+                    document.documentElement.classList.remove('dark');
+                    document.documentElement.classList.add('light');
                   }
                 } catch (e) {}
               `,

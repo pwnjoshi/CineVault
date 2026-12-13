@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { SignedIn } from '@clerk/nextjs';
 import {
   Search01Icon,
   Film01Icon,
@@ -84,7 +85,6 @@ const AUDIENCE_PERSONAS = [
     badge: 'Primary Market',
     title: 'Documentary Filmmakers & Post Houses',
     icon: Video01Icon,
-    accent: 'orange',
     pain: 'Stock brokers charge $250–$1,200+ per clip and take weeks to clear E&O paperwork.',
     solution:
       'Search 25 national vaults, preview 24fps SMPTE masters with Kodachrome/Technicolor LUTs, and export native Premiere XML, DaVinci FCPXML, and CMX 3600 EDLs.',
@@ -95,7 +95,6 @@ const AUDIENCE_PERSONAS = [
     badge: 'High-Velocity',
     title: 'Broadcast Newsrooms & Journalists',
     icon: NewsIcon,
-    accent: 'sky',
     pain: 'Breaking stories need verified historical context in minutes—without legal guesswork.',
     solution:
       'Query NARA, LOC, C-SPAN, INA, and BFI concurrently in under 2 seconds and generate broadcast-ready Cue Sheets + SHA-256 Chain-of-Title records.',
@@ -106,10 +105,9 @@ const AUDIENCE_PERSONAS = [
     badge: 'Scale & Speed',
     title: 'Video Essayists, Agencies & Educators',
     icon: UserGroupIcon,
-    accent: 'emerald',
     pain: 'Manually hunting through messy government portals and converting timelines wastes days.',
     solution:
-      'Paste a voiceover script with [HH:MM:SS] timestamps and let CineVault auto-align matched B-roll directly into your Adobe Premiere Pro UXP panel.',
+      'Paste a voiceover script with [HH:MM:SS] timestamps and let CineVault auto-align matched B-roll directly into your Adobe Premiere Pro panel.',
     proof: 'Script-to-B-roll timeline assembly in a single workspace.'
   }
 ];
@@ -119,7 +117,6 @@ export default function LandingPage() {
   const [query, setQuery] = useState('');
   const [activeLut, setActiveLut] = useState(LUT_PROFILES[0]);
   const [vaultFilter, setVaultFilter] = useState<'all' | 'live' | 'science' | 'global'>('all');
-  const [annualBilling, setAnnualBilling] = useState(true);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const handleSearch = (e: React.FormEvent) => {
@@ -142,7 +139,7 @@ export default function LandingPage() {
     },
     {
       q: 'Which editing software does CineVault export to?',
-      a: 'Export SMPTE-trimmed sequences directly to Adobe Premiere Pro (live UXP panel + XML), DaVinci Resolve (FCPXML + .cube 3D LUTs), Final Cut Pro, and Avid Media Composer (CMX 3600 EDL), alongside broadcast Cue Sheets.'
+      a: 'Export SMPTE-trimmed sequences directly to Adobe Premiere Pro (live panel + XML), DaVinci Resolve (FCPXML + .cube 3D LUTs), Final Cut Pro, and Avid Media Composer (CMX 3600 EDL), alongside broadcast Cue Sheets.'
     },
     {
       q: 'What is included in the Chain-of-Title Clearance Record?',
@@ -161,32 +158,31 @@ export default function LandingPage() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 -top-40 -z-10 flex justify-center overflow-hidden blur-3xl"
       >
-        <div className="h-[340px] w-[760px] rounded-full bg-gradient-to-tr from-orange-500/20 via-amber-500/10 to-sky-500/15 dark:from-orange-500/15 dark:via-amber-500/10 dark:to-purple-500/15 opacity-70" />
+        <div className="h-[360px] w-[820px] rounded-full bg-gradient-to-tr from-orange-500/20 via-amber-400/15 to-sky-400/15 dark:from-orange-500/15 dark:via-amber-500/10 dark:to-purple-500/15 opacity-80" />
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 md:pt-20 pb-20 space-y-20 sm:space-y-28">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 md:pt-20 pb-16 space-y-20 sm:space-y-28">
         {/* ========================================================================= */}
         {/* 1. HERO: SHARP POSITIONING + SEARCH + LIVE STUDIO PROOF */}
         {/* ========================================================================= */}
         <section className="flex flex-col items-center text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/25 bg-orange-500/[0.08] px-3.5 py-1 text-[11px] font-mono text-orange-700 dark:text-orange-300 mb-6 shadow-sm">
-            <span className="h-1.5 w-1.5 rounded-full bg-orange-500" />
-            <span>TECH SANGI &bull; 25-VAULT ARCHIVAL INGEST &amp; CLEARANCE</span>
+          <div className="inline-flex items-center rounded-full border border-orange-500/25 bg-orange-500/[0.08] px-4 py-1.5 text-[11px] font-mono font-medium tracking-wide text-orange-700 dark:text-orange-300 mb-6 shadow-sm">
+            TECH SANGI &bull; ARCHIVAL INGEST &amp; RIGHTS CLEARANCE
           </div>
 
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.08] max-w-4xl">
             Source, Clear, and Cut Archival Footage in Seconds&mdash;
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-amber-500">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-amber-500 dark:from-orange-400 dark:to-amber-400">
               With Zero Stock Royalties.
             </span>
           </h1>
 
           <p className="mt-5 text-sm sm:text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
             Search 25 national film vaults in one workspace, verify{' '}
-            <span className="font-mono text-xs sm:text-sm text-emerald-600 dark:text-emerald-400 font-semibold">
+            <span className="font-mono text-xs sm:text-sm text-emerald-700 dark:text-emerald-400 font-semibold">
               17 U.S.C. &sect; 105
             </span>{' '}
-            public-domain rights automatically, grade with film LUTs, and export native cutlists straight to Premiere Pro &amp; DaVinci Resolve.
+            public-domain rights automatically, grade with calibrated film LUTs, and export native cutlists straight to Premiere Pro &amp; DaVinci Resolve.
           </p>
 
           {/* Primary CTA Row */}
@@ -208,7 +204,7 @@ export default function LandingPage() {
           </div>
 
           {/* Interactive Vault Search Bar */}
-          <div className="w-full max-w-3xl mt-9 bg-white dark:bg-[#14161c] border border-slate-200 dark:border-white/10 rounded-2xl p-2.5 sm:p-3 shadow-xl shadow-slate-200/60 dark:shadow-black/50">
+          <div className="w-full max-w-3xl mt-9 bg-white dark:bg-[#14161c] border border-slate-200/90 dark:border-white/10 rounded-2xl p-2.5 sm:p-3 shadow-xl shadow-slate-200/70 dark:shadow-black/50">
             <form onSubmit={handleSearch} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
               <div className="flex items-center gap-3 flex-1 bg-slate-50 dark:bg-black/45 rounded-xl px-3.5 sm:px-4 py-3 border border-slate-200 dark:border-white/[0.08] focus-within:border-orange-500/60 transition">
                 <Search01Icon size={18} className="text-slate-400 shrink-0" />
@@ -224,7 +220,7 @@ export default function LandingPage() {
                 type="submit"
                 className="flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 dark:bg-white px-5 py-3 text-xs sm:text-sm font-semibold text-white dark:text-slate-900 hover:opacity-90 transition shrink-0"
               >
-                <span>Search 25 Vaults</span>
+                <span>Search Vaults</span>
                 <ArrowRight01Icon size={15} />
               </button>
             </form>
@@ -250,11 +246,11 @@ export default function LandingPage() {
               { value: '25 Vaults', label: 'NARA, LOC, NASA, Prelinger, BFI & more' },
               { value: '$0.00 / Clip', label: 'Statutory 17 U.S.C. § 105 Public Domain' },
               { value: '< 2 Seconds', label: 'Concurrent federated search turnaround' },
-              { value: 'XML + EDL', label: 'Native Premiere UXP, Resolve & Cue Sheets' }
+              { value: 'XML + EDL', label: 'Native Premiere, Resolve & Cue Sheets' }
             ].map((stat) => (
               <div
                 key={stat.value}
-                className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white/80 dark:bg-[#14161c]/90 p-3.5 sm:p-4 text-left shadow-sm"
+                className="rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#14161c]/90 p-3.5 sm:p-4 text-left shadow-sm"
               >
                 <div className="text-base sm:text-lg font-bold font-mono text-slate-900 dark:text-white">
                   {stat.value}
@@ -267,18 +263,13 @@ export default function LandingPage() {
           {/* Live Studio Proof Card (Viewfinder + Clearance Preview) */}
           <div
             id="proof"
-            className="w-full max-w-5xl mt-10 rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#12141a] overflow-hidden shadow-2xl shadow-slate-300/40 dark:shadow-black/60 text-left scroll-mt-24"
+            className="w-full max-w-5xl mt-10 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#12141a] overflow-hidden shadow-2xl shadow-slate-300/50 dark:shadow-black/60 text-left scroll-mt-24"
           >
             {/* Window Top Bar */}
             <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#181a22]">
-              <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-rose-500/80" />
-                <span className="h-2.5 w-2.5 rounded-full bg-amber-500/80" />
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/80" />
-                <span className="ml-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                  cinevault.techsangi.com.np/dashboard &mdash; SMPTE Master Viewfinder
-                </span>
-              </div>
+              <span className="text-[11px] font-mono text-slate-600 dark:text-slate-400">
+                CineVault Studio &mdash; SMPTE Master Viewfinder
+              </span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-0.5 text-[10px] font-mono font-semibold text-emerald-700 dark:text-emerald-400">
                 <CheckmarkCircle02Icon size={12} />
                 VERIFIED PUBLIC DOMAIN
@@ -287,12 +278,12 @@ export default function LandingPage() {
 
             <div className="grid grid-cols-1 lg:grid-cols-5">
               {/* Left: Visual Frame & SMPTE Bar */}
-              <div className="lg:col-span-3 relative bg-black min-h-[220px] sm:min-h-[270px] flex flex-col justify-between">
+              <div className="lg:col-span-3 relative bg-slate-950 min-h-[220px] sm:min-h-[270px] flex flex-col justify-between">
                 <img
                   src="https://archive.org/services/img/Apollo11Audio"
                   alt="Apollo 11 Saturn V Launch Archival Master"
                   style={{ filter: activeLut.filter }}
-                  className="absolute inset-0 w-full h-full object-cover opacity-80 transition-all duration-300"
+                  className="absolute inset-0 w-full h-full object-cover opacity-85 transition-all duration-300"
                 />
                 <div className="relative z-10 flex items-center justify-between p-3 sm:p-4 bg-gradient-to-b from-black/80 to-transparent">
                   <span className="rounded-md bg-black/75 border border-white/15 px-2 py-1 text-[10px] font-mono text-white">
@@ -332,7 +323,7 @@ export default function LandingPage() {
                 <div className="rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-black/35 p-3 space-y-1.5 text-[11px] font-mono">
                   <div className="flex justify-between">
                     <span className="text-slate-500">Statutory Basis:</span>
-                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold">17 U.S.C. &sect; 105</span>
+                    <span className="text-emerald-700 dark:text-emerald-400 font-semibold">17 U.S.C. &sect; 105</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500">Licensing Fee:</span>
@@ -345,7 +336,7 @@ export default function LandingPage() {
                 </div>
 
                 <div className="flex flex-wrap gap-1.5">
-                  {['Premiere UXP', 'FCPXML', 'CMX 3600 EDL', '.cube LUT', 'Cue Sheet'].map((fmt) => (
+                  {['Premiere Pro', 'FCPXML', 'CMX 3600 EDL', '.cube LUT', 'Cue Sheet'].map((fmt) => (
                     <span
                       key={fmt}
                       className="rounded-md border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/[0.04] px-2 py-1 text-[10px] font-mono text-slate-700 dark:text-slate-300"
@@ -377,8 +368,8 @@ export default function LandingPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* Problem Card */}
-            <div className="rounded-2xl border border-rose-500/20 bg-rose-500/[0.03] dark:bg-rose-500/[0.04] p-6 space-y-4">
-              <div className="inline-flex items-center gap-2 rounded-full bg-rose-500/10 border border-rose-500/20 px-3 py-1 text-[11px] font-mono font-semibold text-rose-600 dark:text-rose-400">
+            <div className="rounded-2xl border border-rose-500/20 bg-rose-50/70 dark:bg-rose-500/[0.04] p-6 space-y-4 shadow-sm">
+              <div className="inline-flex items-center gap-2 rounded-full bg-rose-500/10 border border-rose-500/20 px-3 py-1 text-[11px] font-mono font-semibold text-rose-700 dark:text-rose-400">
                 <Cancel01Icon size={13} />
                 THE OLD WORKFLOW
               </div>
@@ -408,7 +399,7 @@ export default function LandingPage() {
             </div>
 
             {/* Solution Card */}
-            <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.03] dark:bg-emerald-500/[0.05] p-6 space-y-4">
+            <div className="rounded-2xl border border-emerald-500/25 bg-emerald-50/70 dark:bg-emerald-500/[0.05] p-6 space-y-4 shadow-sm">
               <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-400">
                 <CheckmarkCircle02Icon size={13} />
                 THE CINEVAULT STUDIO WAY
@@ -418,19 +409,19 @@ export default function LandingPage() {
               </h3>
               <ul className="space-y-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
                 <li className="flex items-start gap-2.5">
-                  <CheckmarkCircle02Icon size={17} className="text-emerald-500 shrink-0 mt-0.5" />
+                  <CheckmarkCircle02Icon size={17} className="text-emerald-600 dark:text-emerald-500 shrink-0 mt-0.5" />
                   <span>
                     <strong className="text-slate-900 dark:text-white">$0.00 per-clip royalties</strong> on verified statutory public-domain masters across 25 institutional vaults.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <CheckmarkCircle02Icon size={17} className="text-emerald-500 shrink-0 mt-0.5" />
+                  <CheckmarkCircle02Icon size={17} className="text-emerald-600 dark:text-emerald-500 shrink-0 mt-0.5" />
                   <span>
                     <strong className="text-slate-900 dark:text-white">Under 2 seconds</strong> to search by shot description, voiceover script, or reference frame.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <CheckmarkCircle02Icon size={17} className="text-emerald-500 shrink-0 mt-0.5" />
+                  <CheckmarkCircle02Icon size={17} className="text-emerald-600 dark:text-emerald-500 shrink-0 mt-0.5" />
                   <span>
                     <strong className="text-slate-900 dark:text-white">One-click E&amp;O Provenance PDFs</strong> with SHA-256 digests, Broadcast Cue Sheets, and live Premiere/Resolve sync.
                   </span>
@@ -462,14 +453,14 @@ export default function LandingPage() {
               return (
                 <div
                   key={persona.id}
-                  className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#14161c] p-6 flex flex-col justify-between shadow-sm hover:border-orange-500/35 transition"
+                  className="rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#14161c] p-6 flex flex-col justify-between shadow-sm hover:border-orange-500/40 hover:shadow-md transition"
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20">
                         <Icon size={20} />
                       </div>
-                      <span className="rounded-full border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] px-2.5 py-0.5 text-[10px] font-mono font-semibold text-slate-600 dark:text-slate-300">
+                      <span className="rounded-full border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] px-3 py-0.5 text-[10px] font-mono font-semibold text-slate-600 dark:text-slate-300">
                         {persona.badge}
                       </span>
                     </div>
@@ -488,7 +479,7 @@ export default function LandingPage() {
                     </div>
                   </div>
 
-                  <div className="mt-5 pt-4 border-t border-slate-100 dark:border-white/[0.06] flex items-center gap-2 text-[11px] font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                  <div className="mt-5 pt-4 border-t border-slate-100 dark:border-white/[0.06] flex items-center gap-2 text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-400">
                     <CheckmarkCircle02Icon size={14} className="shrink-0" />
                     <span>{persona.proof}</span>
                   </div>
@@ -526,12 +517,12 @@ export default function LandingPage() {
               {
                 step: '03',
                 title: 'Export Straight to Your NLE',
-                body: 'Sync bins live into the Adobe Premiere Pro UXP Panel over SSE, or download Premiere XML, DaVinci FCPXML, CMX 3600 EDL, .cube LUTs, and Cue Sheets.'
+                body: 'Sync bins live into the Adobe Premiere Pro panel over SSE, or download Premiere XML, DaVinci FCPXML, CMX 3600 EDL, .cube LUTs, and Cue Sheets.'
               }
             ].map((item) => (
               <div
                 key={item.step}
-                className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#14161c] p-6 shadow-sm"
+                className="rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#14161c] p-6 shadow-sm"
               >
                 <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400 font-mono font-bold text-xs border border-orange-500/20 mb-4">
                   {item.step}
@@ -557,7 +548,7 @@ export default function LandingPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#14161c] p-5 shadow-sm">
+            <div className="rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#14161c] p-5 shadow-sm">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400 mb-3">
                 <Film01Icon size={18} />
               </div>
@@ -567,7 +558,7 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#14161c] p-5 shadow-sm">
+            <div className="rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#14161c] p-5 shadow-sm">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 mb-3">
                 <Layers01Icon size={18} />
               </div>
@@ -577,7 +568,7 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#14161c] p-5 shadow-sm">
+            <div className="rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#14161c] p-5 shadow-sm">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 mb-3">
                 <SparklesIcon size={18} />
               </div>
@@ -587,7 +578,7 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#14161c] p-5 shadow-sm">
+            <div className="rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#14161c] p-5 shadow-sm">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 mb-3">
                 <SecurityIcon size={18} />
               </div>
@@ -602,7 +593,7 @@ export default function LandingPage() {
         {/* ========================================================================= */}
         {/* 6. INTERACTIVE FILM STOCK LUT PREVIEW */}
         {/* ========================================================================= */}
-        <section className="w-full rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-slate-100/70 dark:bg-[#14161d] p-5 sm:p-8">
+        <section className="w-full rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-slate-100/80 dark:bg-[#14161d] p-5 sm:p-8 shadow-sm">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
             <div>
               <span className="text-xs font-mono font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
@@ -633,7 +624,7 @@ export default function LandingPage() {
                     className={`text-left rounded-xl border p-3.5 transition ${
                       isSelected
                         ? 'border-amber-500 bg-white dark:bg-black/50 shadow-md'
-                        : 'border-slate-200 dark:border-white/[0.08] bg-white/80 dark:bg-black/25 hover:border-amber-500/40'
+                        : 'border-slate-200 dark:border-white/[0.08] bg-white/85 dark:bg-black/25 hover:border-amber-500/40'
                     }`}
                   >
                     <div className="text-[10px] font-mono text-amber-600 dark:text-amber-400 font-semibold mb-1">
@@ -668,7 +659,7 @@ export default function LandingPage() {
         <section id="vaults" className="w-full scroll-mt-24">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
             <div>
-              <span className="text-xs font-mono font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+              <span className="text-xs font-mono font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                 Federated Archive Coverage
               </span>
               <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">
@@ -676,7 +667,7 @@ export default function LandingPage() {
               </h2>
             </div>
 
-            <div className="flex flex-wrap gap-1.5 rounded-full border border-slate-200 dark:border-white/10 bg-white dark:bg-[#14161c] p-1 self-start">
+            <div className="flex flex-wrap gap-1.5 rounded-full border border-slate-200 dark:border-white/10 bg-white dark:bg-[#14161c] p-1 self-start shadow-sm">
               {[
                 { key: 'all', label: 'All Vaults' },
                 { key: 'live', label: 'Live API' },
@@ -703,7 +694,7 @@ export default function LandingPage() {
             {filteredVaults.map((vault) => (
               <div
                 key={vault.name}
-                className="rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#14161c] p-4 flex flex-col justify-between gap-2 shadow-sm"
+                className="rounded-xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#14161c] p-4 flex flex-col justify-between gap-2 shadow-sm"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="text-xs font-semibold text-slate-900 dark:text-white leading-snug">
@@ -724,7 +715,7 @@ export default function LandingPage() {
         {/* ========================================================================= */}
         <section className="w-full">
           <div className="text-center max-w-xl mx-auto mb-8">
-            <span className="text-xs font-mono font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            <span className="text-xs font-mono font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
               Measurable Value Created
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">
@@ -732,7 +723,7 @@ export default function LandingPage() {
             </h2>
           </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#14161c] shadow-sm">
+          <div className="overflow-x-auto rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#14161c] shadow-sm">
             <table className="w-full text-left text-xs border-collapse min-w-[540px]">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.02] font-mono text-[11px] text-slate-600 dark:text-slate-400">
@@ -744,29 +735,29 @@ export default function LandingPage() {
               <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06] text-slate-600 dark:text-slate-300">
                 <tr>
                   <td className="p-4 font-medium text-slate-900 dark:text-white">Per-Clip Licensing Cost</td>
-                  <td className="p-4 text-emerald-600 dark:text-emerald-400 font-mono font-semibold">
+                  <td className="p-4 text-emerald-700 dark:text-emerald-400 font-mono font-semibold">
                     $0.00 (Public Domain Masters)
                   </td>
                   <td className="p-4 font-mono">$250 &ndash; $1,200+ per clip</td>
                 </tr>
                 <tr>
                   <td className="p-4 font-medium text-slate-900 dark:text-white">Research Turnaround</td>
-                  <td className="p-4 text-emerald-600 dark:text-emerald-400 font-mono font-semibold">
+                  <td className="p-4 text-emerald-700 dark:text-emerald-400 font-mono font-semibold">
                     Under 2 seconds (25 vaults)
                   </td>
                   <td className="p-4 font-mono">3 &ndash; 14 business days</td>
                 </tr>
                 <tr>
                   <td className="p-4 font-medium text-slate-900 dark:text-white">Clearance Paperwork</td>
-                  <td className="p-4 text-emerald-600 dark:text-emerald-400 font-medium">
+                  <td className="p-4 text-emerald-700 dark:text-emerald-400 font-medium">
                     Instant Chain-of-Title PDF &amp; Cue Sheet
                   </td>
                   <td className="p-4">Manual email requests &amp; invoices</td>
                 </tr>
                 <tr>
                   <td className="p-4 font-medium text-slate-900 dark:text-white">Timeline Delivery</td>
-                  <td className="p-4 text-emerald-600 dark:text-emerald-400 font-medium">
-                    Premiere UXP Panel, XML, FCPXML &amp; EDL
+                  <td className="p-4 text-emerald-700 dark:text-emerald-400 font-medium">
+                    Premiere Panel, XML, FCPXML &amp; EDL
                   </td>
                   <td className="p-4">Manual file downloads</td>
                 </tr>
@@ -776,134 +767,7 @@ export default function LandingPage() {
         </section>
 
         {/* ========================================================================= */}
-        {/* 9. PRICING PLANS */}
-        {/* ========================================================================= */}
-        <section id="pricing" className="w-full scroll-mt-24">
-          <div className="text-center max-w-xl mx-auto mb-8">
-            <span className="text-xs font-mono font-semibold uppercase tracking-wider text-orange-600 dark:text-orange-400">
-              Simple Pricing
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">
-              Pay Once Per Seat, Cut Unlimited Footage
-            </h2>
-
-            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-white/10 bg-white dark:bg-[#14161c] p-1 mt-5 text-xs">
-              <button
-                type="button"
-                onClick={() => setAnnualBilling(false)}
-                className={`rounded-full px-4 py-1.5 font-medium transition ${
-                  !annualBilling ? 'bg-orange-600 text-white' : 'text-slate-600 dark:text-slate-400'
-                }`}
-              >
-                Monthly
-              </button>
-              <button
-                type="button"
-                onClick={() => setAnnualBilling(true)}
-                className={`rounded-full px-4 py-1.5 font-medium transition ${
-                  annualBilling ? 'bg-orange-600 text-white' : 'text-slate-600 dark:text-slate-400'
-                }`}
-              >
-                Annual <span className="text-[10px] opacity-90">(Save 20%)</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {[
-              {
-                name: 'Indie Editor',
-                price: annualBilling ? '$23' : '$29',
-                period: '/month',
-                desc: 'For solo documentary filmmakers, YouTubers, and freelance editors.',
-                features: [
-                  'Unlimited searches across 25 vaults',
-                  'SMPTE Viewfinder & 3D .cube LUT exports',
-                  'Premiere XML, FCPXML & EDL export',
-                  'Chain-of-Title PDF provenance reports'
-                ],
-                cta: 'Start Editing',
-                featured: false
-              },
-              {
-                name: 'Studio Team',
-                price: annualBilling ? '$71' : '$89',
-                period: '/month',
-                desc: 'For production companies, newsrooms, and post-production suites.',
-                features: [
-                  'Everything in Indie Editor',
-                  'Multi-project workspaces & shared bins',
-                  'Adobe Premiere Pro live-sync UXP panel',
-                  'Script & Voiceover-to-B-Roll alignment'
-                ],
-                cta: 'Launch Studio Workspace',
-                featured: true
-              },
-              {
-                name: 'Broadcast Enterprise',
-                price: 'Custom',
-                period: '',
-                desc: 'For networks, streaming studios, and high-volume archival teams.',
-                features: [
-                  'Dedicated clearance & E&O audit logs',
-                  'Custom private archive connectors',
-                  'SSO / Role-based team permissions',
-                  'Priority onboarding & SLA support'
-                ],
-                cta: 'Contact Tech Sangi',
-                featured: false
-              }
-            ].map((plan) => (
-              <div
-                key={plan.name}
-                className={`rounded-2xl border p-6 flex flex-col justify-between shadow-sm ${
-                  plan.featured
-                    ? 'border-orange-500 bg-white dark:bg-[#14161c] shadow-lg shadow-orange-500/10'
-                    : 'border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#14161c]'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="font-bold text-slate-900 dark:text-white text-base">{plan.name}</h3>
-                    {plan.featured && (
-                      <span className="rounded-full bg-orange-500/15 px-2.5 py-0.5 text-[10px] font-mono font-semibold text-orange-600 dark:text-orange-400">
-                        MOST POPULAR
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-3 flex items-baseline gap-1">
-                    <span className="text-3xl font-bold text-slate-900 dark:text-white">{plan.price}</span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400">{plan.period}</span>
-                  </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-2">{plan.desc}</p>
-
-                  <ul className="mt-5 space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
-                    {plan.features.map((f) => (
-                      <li key={f} className="flex items-start gap-2">
-                        <CheckmarkCircle02Icon size={15} className="text-emerald-500 shrink-0 mt-0.5" />
-                        <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <Link
-                  href="/dashboard"
-                  className={`mt-6 w-full rounded-full py-2.5 text-center text-xs font-semibold transition ${
-                    plan.featured
-                      ? 'bg-orange-600 text-white hover:bg-orange-500'
-                      : 'border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-slate-800 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10'
-                  }`}
-                >
-                  {plan.cta}
-                </Link>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* ========================================================================= */}
-        {/* 10. FAQ */}
+        {/* 9. FAQ */}
         {/* ========================================================================= */}
         <section className="w-full max-w-3xl mx-auto">
           <div className="text-center mb-8">
@@ -914,7 +778,7 @@ export default function LandingPage() {
             {faqs.map((faq, idx) => (
               <div
                 key={faq.q}
-                className="rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#14161c] overflow-hidden shadow-sm"
+                className="rounded-xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#14161c] overflow-hidden shadow-sm"
               >
                 <button
                   type="button"
@@ -935,49 +799,77 @@ export default function LandingPage() {
         </section>
 
         {/* ========================================================================= */}
-        {/* 11. FINAL CTA & TECH SANGI FOOTER */}
+        {/* 10. LAUNCHING FOR PUBLIC SOON & FINAL CTA */}
         {/* ========================================================================= */}
-        <section className="w-full rounded-2xl border border-slate-200 dark:border-white/10 bg-gradient-to-b from-orange-500/5 to-slate-100/70 dark:from-orange-500/10 dark:to-[#14161d] p-7 sm:p-12 text-center shadow-sm">
+        <section
+          id="launch"
+          className="w-full scroll-mt-24 rounded-2xl border border-orange-500/20 bg-gradient-to-b from-orange-50/90 to-white dark:from-orange-500/10 dark:to-[#14161d] p-7 sm:p-12 text-center shadow-md"
+        >
+          <div className="inline-flex items-center rounded-full border border-orange-500/30 bg-orange-500/10 px-4 py-1 text-[11px] font-mono font-semibold uppercase tracking-wider text-orange-700 dark:text-orange-300 mb-4">
+            Launching for Public Soon
+          </div>
+
           <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-            Ready to cut your archival clearance costs?
+            Early Studio Access Is Open Now
           </h2>
-          <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm max-w-lg mx-auto mt-2">
-            Open the Studio Workspace, search 25 institutional vaults, and export your first cleared sequence in minutes.
+          <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm max-w-xl mx-auto mt-2.5 leading-relaxed">
+            CineVault Studio is launching for the public soon. Sign in to explore the Studio Workspace, search 25 institutional vaults, and export your first cleared sequence today.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 mt-6">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 mt-7">
             <Link
               href="/dashboard"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-orange-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-orange-500 transition"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-orange-600 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-orange-600/20 hover:bg-orange-500 transition"
             >
               <PlayIcon size={16} />
               <span>Open Studio Workspace</span>
             </Link>
-            <a
-              href="/premiere/index.html"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-slate-300 dark:border-white/10 bg-white dark:bg-white/5 px-6 py-3 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white transition shadow-sm"
-            >
-              <span className="font-mono text-purple-600 dark:text-purple-400 font-bold text-xs">Pr</span>
-              <span>Premiere Pro Panel</span>
-            </a>
+
+            <SignedIn>
+              <a
+                href="/premiere"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-purple-500/30 bg-purple-500/10 px-6 py-3 text-sm font-medium text-purple-700 dark:text-purple-300 hover:bg-purple-500/20 transition shadow-sm"
+              >
+                <span className="font-mono text-purple-600 dark:text-purple-400 font-bold text-xs">Pr</span>
+                <span>Premiere Pro Panel</span>
+              </a>
+            </SignedIn>
           </div>
         </section>
 
-        <footer className="w-full border-t border-slate-200 dark:border-white/[0.08] pt-8 pb-4 text-center text-xs text-slate-500">
-          <div className="flex flex-wrap items-center justify-center gap-6 mb-3 text-slate-600 dark:text-slate-400">
+        {/* ========================================================================= */}
+        {/* 11. TECH SANGI FOOTER */}
+        {/* ========================================================================= */}
+        <footer className="w-full border-t border-slate-200 dark:border-white/[0.08] pt-8 pb-4 text-center text-xs text-slate-500 dark:text-slate-400 space-y-3">
+          <div className="flex flex-wrap items-center justify-center gap-6 text-slate-600 dark:text-slate-400">
             <Link href="/dashboard" className="hover:text-slate-900 dark:hover:text-white transition">
               Studio Workspace
             </Link>
-            <a href="/premiere/index.html" target="_blank" rel="noreferrer" className="hover:text-slate-900 dark:hover:text-white transition">
-              Premiere Pro Panel
-            </a>
+            <SignedIn>
+              <a href="/premiere" target="_blank" rel="noreferrer" className="hover:text-slate-900 dark:hover:text-white transition">
+                Premiere Pro Panel
+              </a>
+            </SignedIn>
             <a href="https://techsangi.com.np" target="_blank" rel="noreferrer" className="hover:text-slate-900 dark:hover:text-white transition">
               Tech Sangi
             </a>
           </div>
-          <p>&copy; 2026 Tech Sangi. CineVault Studio &mdash; Archival Footage Ingest &amp; Rights Clearance.</p>
+          <p className="text-slate-600 dark:text-slate-300 font-medium">
+            Built with <span aria-label="love" className="text-rose-500">&hearts;</span> by{' '}
+            <a
+              href="https://techsangi.com.np"
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold text-slate-900 dark:text-white hover:text-orange-600 dark:hover:text-orange-400 transition underline decoration-slate-300 dark:decoration-white/20 underline-offset-4"
+            >
+              Tech Sangi
+            </a>
+          </p>
+          <p className="text-[11px] text-slate-400 dark:text-slate-500">
+            &copy; 2026 Tech Sangi. CineVault Studio &mdash; Archival Footage Ingest &amp; Rights Clearance.
+          </p>
         </footer>
       </div>
     </main>
