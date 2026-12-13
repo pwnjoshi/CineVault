@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { SignedIn, SignedOut, RedirectToSignIn, SignInButton } from '@clerk/nextjs';
 import { ArchivalCandidate, ScriptTimelineResult, Project, MonitoredClip } from '@/lib/types';
 import { SAMPLE_CANDIDATES } from '@/lib/sample-data';
 import {
@@ -1536,8 +1537,35 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
 
 export default function DashboardPage() {
   return (
-    <Suspense fallback={<div className="p-12 text-center text-slate-400 font-mono text-xs">Initializing CineVault Studio Workspace...</div>}>
-      <DashboardContent />
-    </Suspense>
+    <>
+      <SignedIn>
+        <Suspense fallback={<div className="p-12 text-center text-slate-400 font-mono text-xs">Initializing CineVault Studio Workspace...</div>}>
+          <DashboardContent />
+        </Suspense>
+      </SignedIn>
+      <SignedOut>
+        <RedirectToSignIn />
+        <div className="min-h-[75vh] flex flex-col items-center justify-center px-6 text-center">
+          <div className="max-w-md rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#16181e] p-8 shadow-lg">
+            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">
+              Tech Sangi &bull; Protected Workspace
+            </span>
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white mt-2">
+              Sign in Required
+            </h2>
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+              Please sign in to access CineVault Studio search, project bins, and rights clearance exports.
+            </p>
+            <div className="mt-6">
+              <SignInButton mode="modal">
+                <button className="rounded-xl bg-orange-600 px-6 py-2.5 text-xs font-semibold text-white hover:bg-orange-500 transition">
+                  Sign In to Continue
+                </button>
+              </SignInButton>
+            </div>
+          </div>
+        </div>
+      </SignedOut>
+    </>
   );
 }

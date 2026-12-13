@@ -39,12 +39,17 @@ async function runComprehensiveAudit() {
     }
   }
 
-  // 1b. Security Check: Unauthenticated /api/projects must return 401
+  // 1b. Security Check: Unauthenticated /api/projects and /api/search-footage must return 401
   try {
-    const unauthRes = await fetch('http://localhost:4000/api/projects');
-    assert(unauthRes.status === 401, 'Security: Unauthenticated /api/projects Blocked (401)', `Status ${unauthRes.status}`);
+    const unauthProj = await fetch('http://localhost:4000/api/projects');
+    const unauthSearch = await fetch('http://localhost:4000/api/search-footage', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ shot_query: 'test' })
+    });
+    assert(unauthProj.status === 401 && unauthSearch.status === 401, 'Security: Unauthenticated /api/projects & /api/search-footage Blocked (401)', `Status ${unauthProj.status}/${unauthSearch.status}`);
   } catch (e) {
-    assert(false, 'Security: Unauthenticated /api/projects Blocked', e.message);
+    assert(false, 'Security: Unauthenticated /api/* Blocked', e.message);
   }
 
   // 1c. Obtain Authenticated Session Token
@@ -65,7 +70,7 @@ async function runComprehensiveAudit() {
   try {
     const res = await fetch('http://localhost:4000/api/search-footage', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...authHeaders },
       body: JSON.stringify({
         shot_query: 'black-and-white footage of a crowded factory floor, 1960s, USA, industrial machinery and workers',
         filters: { era: '1950s-1960s', rights: 'all', color: 'monochrome', price: 'any' }
@@ -160,7 +165,7 @@ async function runComprehensiveAudit() {
   try {
     const scriptRes = await fetch('http://localhost:4000/api/script-to-timeline', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...authHeaders },
       body: JSON.stringify({
         script_text: 'SCENE 1: INT. FACTORY - 1962 - DAY\nAssembly line machines stamp metal.\n\nSCENE 2: EXT. SPACE LAUNCHPAD - 1969 - DAWN\nSaturn V rocket launch.'
       })
@@ -175,7 +180,7 @@ async function runComprehensiveAudit() {
   try {
     const imgRes = await fetch('http://localhost:4000/api/image-search', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...authHeaders },
       body: JSON.stringify({
         image_base64: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
         prompt_hint: '1960s vintage monochrome'
@@ -190,7 +195,7 @@ async function runComprehensiveAudit() {
   try {
     const viRes = await fetch('http://localhost:4000/api/video-intelligence/analyze', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...authHeaders },
       body: JSON.stringify({ clip_id: 'clip_apollo11', source_url: 'https://catalog.archives.gov/id/1154823' })
     });
     const viJson = await viRes.json();
@@ -200,7 +205,7 @@ async function runComprehensiveAudit() {
   }
   // 10. Audit Telecine Color Grade & 3D LUT (.cube) Generator
   try {
-    const lutRes = await fetch('http://localhost:4000/api/lut-generator/generate?film_stock=1960s%20Technicolor%2035mm&format=cube');
+    const lutRes = await fetch('http://localhost:4000/api/lut-generator/generate?film_stock=1960s%20Technicolor%2035mm&format=cube', { headers: authHeaders });
     const lutText = await lutRes.text();
     assert(lutText.includes('LUT_3D_SIZE') && lutText.includes('TITLE "CineVault'), 'API: Telecine Color Grade & 3D LUT (.cube) Generator');
   } catch (e) {

@@ -114,13 +114,13 @@ app.get('/api/live-sync', (req, res) => {
 
 // API Routes with Tiered Rate Limiting, Authentication & Protection
 app.use('/api/auth', authRouter);
-app.use('/api/search-footage', searchOrchestrationLimiter, searchFootageRouter);
-app.use('/api/script-to-timeline', searchOrchestrationLimiter, scriptRouter);
-app.use('/api/audio-to-timeline', searchOrchestrationLimiter, audioToTimelineRouter);
-app.use('/api/video-intelligence', searchOrchestrationLimiter, videoIntelligenceRouter);
-app.use('/api/lut-generator', lutGeneratorRouter);
+app.use('/api/search-footage', requireAuth, searchOrchestrationLimiter, searchFootageRouter);
+app.use('/api/script-to-timeline', requireAuth, searchOrchestrationLimiter, scriptRouter);
+app.use('/api/audio-to-timeline', requireAuth, searchOrchestrationLimiter, audioToTimelineRouter);
+app.use('/api/video-intelligence', requireAuth, searchOrchestrationLimiter, videoIntelligenceRouter);
+app.use('/api/lut-generator', requireAuth, lutGeneratorRouter);
 app.use('/api/licensing', requireAuth, mutationLimiter, licensingRouter);
-app.use('/api/image-search', searchOrchestrationLimiter, imageSearchRouter);
+app.use('/api/image-search', requireAuth, searchOrchestrationLimiter, imageSearchRouter);
 app.use('/api/legal-certificate', requireAuth, certificateRouter);
 app.use('/api/projects', requireAuth, mutationLimiter, projectsRouter);
 app.use('/api/mcp', requireAuth, mcpRouter);
