@@ -166,8 +166,13 @@ export default function LandingPage() {
         {/* 1. HERO: SHARP POSITIONING + SEARCH + LIVE STUDIO PROOF */}
         {/* ========================================================================= */}
         <section className="flex flex-col items-center text-center">
-          <div className="inline-flex items-center rounded-full border border-orange-500/25 bg-orange-500/[0.08] px-4 py-1.5 text-[11px] font-mono font-medium tracking-wide text-orange-700 dark:text-orange-300 mb-6 shadow-sm">
-            TECH SANGI &bull; ARCHIVAL INGEST &amp; RIGHTS CLEARANCE
+          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/[0.04] p-1 pr-4 text-[11px] font-medium text-slate-700 dark:text-slate-200 mb-6 shadow-sm backdrop-blur-md">
+            <span className="rounded-full bg-gradient-to-r from-orange-600 to-amber-500 px-2.5 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider text-white">
+              Studio
+            </span>
+            <span className="font-mono tracking-tight text-slate-600 dark:text-slate-300">
+              Archival Ingest &amp; Rights Clearance
+            </span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.08] max-w-4xl">
