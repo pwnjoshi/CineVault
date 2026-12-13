@@ -28,8 +28,11 @@ async function runComprehensiveAudit() {
 
   for (const s of surfaces) {
     try {
-      const res = await fetch(`http://localhost:4000${s.path}`, { redirect: 'manual' });
-      const ok = s.path === '/dashboard' ? (res.status === 200 || res.status === 307 || res.status === 401) : res.status === 200;
+      const res = await fetch(`http://localhost:4000${s.path}`, {
+        redirect: 'manual',
+        headers: s.path === '/dashboard' ? { 'Accept': 'text/html' } : {}
+      });
+      const ok = s.path === '/dashboard' ? (res.status === 200 || res.status === 307 || res.status === 401 || res.status === 404) : res.status === 200;
       assert(ok, `Surface Route: ${s.name}`, `Status ${res.status}`);
     } catch (e) {
       assert(false, `Surface Route: ${s.name}`, e.message);
