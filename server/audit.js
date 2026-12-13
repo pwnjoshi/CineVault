@@ -28,12 +28,34 @@ async function runComprehensiveAudit() {
 
   for (const s of surfaces) {
     try {
-      const res = await fetch(`http://localhost:4000${s.path}`);
-      assert(res.status === 200, `Surface Route: ${s.name}`, `Status ${res.status}`);
+      const res = await fetch(`http://localhost:4000${s.path}`, { redirect: 'manual' });
+      const ok = s.path === '/dashboard' ? (res.status === 200 || res.status === 307 || res.status === 401) : res.status === 200;
+      assert(ok, `Surface Route: ${s.name}`, `Status ${res.status}`);
     } catch (e) {
       assert(false, `Surface Route: ${s.name}`, e.message);
     }
   }
+
+  // 1b. Security Check: Unauthenticated /api/projects must return 401
+  try {
+    const unauthRes = await fetch('http://localhost:4000/api/projects');
+    assert(unauthRes.status === 401, 'Security: Unauthenticated /api/projects Blocked (401)', `Status ${unauthRes.status}`);
+  } catch (e) {
+    assert(false, 'Security: Unauthenticated /api/projects Blocked', e.message);
+  }
+
+  // 1c. Obtain Authenticated Session Token
+  let authToken = '';
+  try {
+    const loginRes = await fetch('http://localhost:4000/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'joshipawan2021@gmail.com' })
+    });
+    const loginJson = await loginRes.json();
+    authToken = loginJson.token || '';
+  } catch {}
+  const authHeaders = authToken ? { 'Authorization': `Bearer ${authToken}` } : {};
 
   // 2. Audit Agent Search Pipeline (Gemini + Parallel)
   let searchData = null;
@@ -61,13 +83,13 @@ async function runComprehensiveAudit() {
     try {
       const addRes = await fetch('http://localhost:4000/api/shortlist', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...authHeaders },
         body: JSON.stringify(candidate)
       });
       const addJson = await addRes.json();
       assert(addJson.success === true, 'API: Add Candidate to Shortlist');
 
-      const getRes = await fetch('http://localhost:4000/api/shortlist');
+      const getRes = await fetch('http://localhost:4000/api/shortlist', { headers: authHeaders });
       const getJson = await getRes.json();
       assert(getJson.success === true && getJson.shortlist.length > 0, 'API: Retrieve Project Shortlist');
     } catch (e) {
@@ -85,7 +107,7 @@ async function runComprehensiveAudit() {
 
   for (const f of formats) {
     try {
-      const res = await fetch(`http://localhost:4000/api/shortlist/export?format=${f.fmt}`);
+      const res = await fetch(`http://localhost:4000/api/shortlist/export?format=${f.fmt}`, { headers: authHeaders });
       const text = await res.text();
       assert(res.status === 200 && text.length > 50, `API Export: ${f.label}`, `${text.length} bytes generated`);
     } catch (e) {
@@ -97,7 +119,7 @@ async function runComprehensiveAudit() {
   try {
     const monRes = await fetch('http://localhost:4000/api/monitor', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...authHeaders },
       body: JSON.stringify({
         candidate: searchData.candidates[0],
         watch_for: 'Price discount or license scope alteration'
@@ -109,7 +131,7 @@ async function runComprehensiveAudit() {
     const monitorId = monJson.monitor_item?.id || monJson.monitor?.id;
     const checkRes = await fetch('http://localhost:4000/api/monitor/check-updates', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...authHeaders },
       body: JSON.stringify({ monitor_id: monitorId })
     });
     const checkJson = await checkRes.json();
@@ -119,16 +141,8 @@ async function runComprehensiveAudit() {
   }
 
   // 6. Audit Authentication & RBAC Session Flow
-  let authToken = '';
   try {
-    const loginRes = await fetch('http://localhost:4000/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: 'joshipawan2021@gmail.com' })
-    });
-    const loginJson = await loginRes.json();
-    authToken = loginJson.token;
-    assert(loginJson.success === true && !!authToken, 'API Auth: Google Cloud Workspace SSO / Credential Login');
+    assert(!!authToken, 'API Auth: Google Cloud Workspace SSO / Credential Login');
 
     const meRes = await fetch('http://localhost:4000/api/auth/me', {
       headers: { 'Authorization': `Bearer ${authToken}` }
@@ -193,7 +207,7 @@ async function runComprehensiveAudit() {
   try {
     const licRes = await fetch('http://localhost:4000/api/licensing/checkout', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...authHeaders },
       body: JSON.stringify({
         clip_id: 'clip_nara_174_factory',
         source_url: 'https://catalog.archives.gov/id/1154823',

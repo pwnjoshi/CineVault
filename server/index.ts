@@ -38,9 +38,11 @@ import licensingRouter from './routes/licensing';
 import projectsRouter from './routes/projects';
 import mcpRouter from './routes/mcp';
 import copilotRouter from './routes/copilot';
+import { requireAuth } from './auth';
 import { globalApiLimiter, searchOrchestrationLimiter, mutationLimiter } from './rate-limiter';
 
 const app = express();
+app.disable('x-powered-by');
 
 // Production Security Hardening Headers
 app.use((req, res, next) => {
@@ -49,6 +51,7 @@ app.use((req, res, next) => {
   res.setHeader('X-XSS-Protection', '1; mode=block');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   next();
 });
 
@@ -64,8 +67,29 @@ if (process.env.CLERK_SECRET_KEY && process.env.CLERK_PUBLISHABLE_KEY && process
 }
 const PORT = process.env.PORT || 4000;
 
-// Middleware
-app.use(cors());
+// Strict Production CORS Allowlist
+const ALLOWED_ORIGINS = [
+  'https://cinevault.techsangi.com.np',
+  'https://techsangi.com.np',
+  'http://localhost:4000',
+  'http://127.0.0.1:4000',
+  'http://localhost:3000'
+];
+
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+    if (
+      ALLOWED_ORIGINS.includes(origin) ||
+      /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin) ||
+      /^https:\/\/[a-z0-9-]+\.techsangi\.com\.np$/i.test(origin)
+    ) {
+      return callback(null, true);
+    }
+    return callback(new Error('CORS origin not allowed'));
+  },
+  credentials: true
+}));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
@@ -88,21 +112,21 @@ app.get('/api/live-sync', (req, res) => {
   syncBroadcaster.handleConnection(req, res);
 });
 
-// API Routes with Tiered Rate Limiting & Protection
+// API Routes with Tiered Rate Limiting, Authentication & Protection
 app.use('/api/auth', authRouter);
 app.use('/api/search-footage', searchOrchestrationLimiter, searchFootageRouter);
 app.use('/api/script-to-timeline', searchOrchestrationLimiter, scriptRouter);
 app.use('/api/audio-to-timeline', searchOrchestrationLimiter, audioToTimelineRouter);
 app.use('/api/video-intelligence', searchOrchestrationLimiter, videoIntelligenceRouter);
 app.use('/api/lut-generator', lutGeneratorRouter);
-app.use('/api/licensing', mutationLimiter, licensingRouter);
+app.use('/api/licensing', requireAuth, mutationLimiter, licensingRouter);
 app.use('/api/image-search', searchOrchestrationLimiter, imageSearchRouter);
-app.use('/api/legal-certificate', certificateRouter);
-app.use('/api/projects', mutationLimiter, projectsRouter);
-app.use('/api/mcp', mcpRouter);
-app.use('/api/copilot', searchOrchestrationLimiter, copilotRouter);
-app.use('/api/shortlist', mutationLimiter, shortlistRouter);
-app.use('/api/monitor', mutationLimiter, monitorRouter);
+app.use('/api/legal-certificate', requireAuth, certificateRouter);
+app.use('/api/projects', requireAuth, mutationLimiter, projectsRouter);
+app.use('/api/mcp', requireAuth, mcpRouter);
+app.use('/api/copilot', requireAuth, searchOrchestrationLimiter, copilotRouter);
+app.use('/api/shortlist', requireAuth, mutationLimiter, shortlistRouter);
+app.use('/api/monitor', requireAuth, mutationLimiter, monitorRouter);
 app.use('/api/samples', sampleDataRouter);
 app.use('/api', sampleDataRouter); // for /api/status
 
@@ -203,8 +227,8 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
   });
 });
 
-// Start server
-if (process.env.NODE_ENV !== 'test') {
+// Start server when running standalone (not under Vercel serverless)
+if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
   app.listen(PORT, () => {
     const hasParallelKey = !!(process.env.PARALLEL_API_KEY && process.env.PARALLEL_API_KEY.trim().length > 5);
     const gcpProject = process.env.GOOGLE_CLOUD_PROJECT_ID || 'trustfix-506602';

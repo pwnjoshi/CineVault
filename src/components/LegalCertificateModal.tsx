@@ -111,7 +111,7 @@ export default function LegalCertificateModal({ items, projectId = 'default', on
           
           <div className="text-center border-b border-slate-300 pb-5 mb-5">
             <div className="font-sans text-[11px] font-bold uppercase tracking-widest text-orange-600">
-              CINEVAULT STUDIO &bull; ARCHIVAL RIGHTS &amp; PROVENANCE REGISTRY
+              TECH SANGI &bull; CINEVAULT STUDIO PROVENANCE REGISTRY
             </div>
             <h2 className="text-xl font-bold tracking-tight text-slate-950 mt-1 mb-1 font-serif">
               RECORD OF STATUTORY PUBLIC DOMAIN CLEARANCE

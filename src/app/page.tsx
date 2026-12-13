@@ -92,7 +92,7 @@ export default function LandingPage() {
       <section className="flex flex-col items-center text-center w-full max-w-4xl">
         <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.03] px-3.5 py-1 text-[11px] font-mono text-slate-700 dark:text-slate-300 mb-6 shadow-sm">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-          <span>Archival Footage Sourcing &amp; Rights Clearance Platform</span>
+          <span>A Tech Sangi Product &bull; Archival Footage &amp; Rights Clearance</span>
         </div>
 
         <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.08]">
@@ -483,8 +483,9 @@ export default function LandingPage() {
         <div className="flex flex-wrap items-center justify-center gap-6 mb-3 text-slate-600 dark:text-slate-400">
           <Link href="/dashboard" className="hover:text-slate-900 dark:hover:text-white transition">Studio Workspace</Link>
           <a href="/premiere/index.html" target="_blank" rel="noreferrer" className="hover:text-slate-900 dark:hover:text-white transition">Premiere Pro Panel</a>
+          <a href="https://techsangi.com.np" target="_blank" rel="noreferrer" className="hover:text-slate-900 dark:hover:text-white transition">Tech Sangi</a>
         </div>
-        <p>&copy; 2026 CineVault Studio. Archival Footage Ingest &amp; Rights Clearance.</p>
+        <p>&copy; 2026 Tech Sangi. CineVault Studio &mdash; Archival Footage Ingest &amp; Rights Clearance.</p>
       </footer>
 
     </main>

@@ -54,6 +54,7 @@ export default function Header() {
               <span className="font-bold tracking-tight text-slate-900 dark:text-white text-base">CineVault</span>
               <span className="rounded bg-orange-500/10 dark:bg-orange-500/15 px-1.5 py-0.5 text-[10px] font-mono font-bold tracking-wider text-orange-600 dark:text-orange-400 border border-orange-500/20 dark:border-orange-500/30">STUDIO</span>
             </div>
+            <div className="text-[9.5px] font-mono text-slate-500 dark:text-slate-400 leading-none">by Tech Sangi</div>
           </div>
         </Link>
         <div className="hidden lg:flex items-center gap-2 rounded-full border border-slate-200 dark:border-white/[0.08] bg-slate-100 dark:bg-white/[0.03] px-3 py-1 text-[11px] text-slate-600 dark:text-slate-400 font-mono">
