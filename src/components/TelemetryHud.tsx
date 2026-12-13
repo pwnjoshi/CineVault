@@ -1,15 +1,18 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useAuth } from '@clerk/nextjs';
 import { CpuIcon, Cancel01Icon } from 'hugeicons-react';
 import { AgentExecutionTrace } from '@/lib/types';
 import { fetchLatestTrace } from '@/lib/api';
 
 export default function TelemetryHud() {
+  const { isSignedIn } = useAuth();
   const [open, setOpen] = useState(false);
   const [trace, setTrace] = useState<AgentExecutionTrace | null>(null);
 
   useEffect(() => {
+    if (!isSignedIn) return;
     fetchLatestTrace().then(t => {
       if (t) setTrace(t);
     }).catch(() => {});
@@ -20,7 +23,9 @@ export default function TelemetryHud() {
     };
     window.addEventListener('cinevault:trace', handler);
     return () => window.removeEventListener('cinevault:trace', handler);
-  }, []);
+  }, [isSignedIn]);
+
+  if (!isSignedIn) return null;
 
   const totalMs = trace?.execution_time_ms;
 

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import Header from '@/components/Header';
 import TelemetryHud from '@/components/TelemetryHud';
-import { ClerkProvider, SignedIn } from '@clerk/nextjs';
+import { ClerkProvider } from '@clerk/nextjs';
 
 export const metadata: Metadata = {
   title: 'CineVault Studio by Tech Sangi — Archival Ingest & Rights Clearance',
@@ -42,9 +42,7 @@ export default function RootLayout({
           <div className="flex-1">
             {children}
           </div>
-          <SignedIn>
-            <TelemetryHud />
-          </SignedIn>
+          <TelemetryHud />
         </body>
       </html>
     </ClerkProvider>
