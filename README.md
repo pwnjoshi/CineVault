@@ -4,6 +4,11 @@
 
 CineVault Studio is a commercial post-production platform built by **Tech Sangi** ([techsangi.com.np](https://techsangi.com.np)) for documentary filmmakers, video editors, agencies, and broadcast teams. Search 25 institutional and open-media film vaults, verify statutory public-domain clearance (`17 U.S.C. § 105`), trim clips in SMPTE timecode, grade with calibrated 3D `.cube` film LUTs, and export cutlists directly to Adobe Premiere Pro and DaVinci Resolve.
 
+- **Live Production App**: [https://cinevault.techsangi.com.np](https://cinevault.techsangi.com.np)
+- **Studio Workspace**: [https://cinevault.techsangi.com.np/dashboard](https://cinevault.techsangi.com.np/dashboard)
+- **Premiere Pro Panel**: [https://cinevault.techsangi.com.np/premiere/index.html](https://cinevault.techsangi.com.np/premiere/index.html)
+- **Repository**: [https://github.com/pwnjoshi/CineVault](https://github.com/pwnjoshi/CineVault)
+
 ---
 
 ## Key Features
@@ -82,7 +87,7 @@ CineVault Studio is a commercial post-production platform built by **Tech Sangi*
 
 ## Vercel Production Deployment
 
-Deployed under the **Tech Sangi** Vercel workspace (`techsangi`) with `vercel.json` routing `/api/*` to `server/index.ts` and frontend routes to Next.js:
+Deployed on Vercel (`pwnjoshis-projects/cinevault`) at **[cinevault.techsangi.com.np](https://cinevault.techsangi.com.np)** with `vercel.json` routing `/api/*` to `server/index.ts` and frontend routes to Next.js:
 
 ```bash
 vercel --prod --yes
