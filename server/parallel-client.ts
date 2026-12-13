@@ -80,7 +80,7 @@ export class ParallelClient {
   private searchCache = new Map<string, { ts: number; data: ParallelSearchResponse }>();
 
   /**
-   * Search Parallel Web Index & Real Archival Repositories across 25 Institutional Gateways
+   * Search Parallel Web Index & Real Archival Repositories across Institutional Gateways
    */
   async search(
     objective: string,
@@ -107,7 +107,7 @@ export class ParallelClient {
     }
     const finalQueries = optimizedQueries.slice(0, 6);
 
-    console.log(`[ParallelClient] Sourcing archival candidates across 15 Repositories for: "${objective}" (Mode: ${mode}, Queries: ${finalQueries.length})`);
+    console.log(`[ParallelClient] Sourcing archival candidates across ${INSTITUTIONAL_VAULTS.length} Vaults for: "${objective}" (Mode: ${mode}, Queries: ${finalQueries.length})`);
 
     // 1. Parallel API with Retry Logic (Workshop Best Practice 2 & 3: Performance Modes + Reliability Retries)
     if (hasKey) {

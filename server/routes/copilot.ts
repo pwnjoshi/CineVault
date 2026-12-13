@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import fetch from 'node-fetch';
 import { MCP_TOOLS, handleMCPToolCall } from '../mcp-server';
+import { INSTITUTIONAL_VAULTS } from '../library-catalog';
 
 const router = Router();
 
@@ -63,7 +64,7 @@ async function runDeterministicAgentPlan(prompt: string, projectId: string): Pro
     actions.push({
       tool: 'search_archival_footage',
       arguments: { shot_query: prompt },
-      summary: `Sourced ${candidates.length} candidates across 25 institutional vaults in ${parsed.execution_time_ms}ms`,
+      summary: `Sourced ${candidates.length} candidates across ${INSTITUTIONAL_VAULTS.length} institutional vaults in ${parsed.execution_time_ms}ms`,
       latency_ms: Date.now() - t0
     });
 

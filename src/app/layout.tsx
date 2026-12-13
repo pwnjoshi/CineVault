@@ -6,7 +6,7 @@ import { ClerkProvider } from '@clerk/nextjs';
 
 export const metadata: Metadata = {
   title: 'CineVault Studio by Tech Sangi — Archival Ingest & Rights Clearance',
-  description: 'A Tech Sangi product. Search 25 institutional film vaults, verify 17 U.S.C. § 105 public domain clearance, and export native cutlists directly to Premiere Pro and DaVinci Resolve.',
+  description: 'A Tech Sangi product. Search 50+ institutional film vaults, verify 17 U.S.C. § 105 public domain clearance, and export native cutlists directly to Premiere Pro and DaVinci Resolve.',
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },

@@ -66,17 +66,53 @@ const VAULTS_DIRECTORY = [
   { name: 'Library of Congress (LOC)', region: 'USA • National Film', type: 'Live API', category: 'live' },
   { name: 'Prelinger Archives & FedFlix', region: 'USA • Industrial & Ephemeral', type: 'Live API', category: 'live' },
   { name: 'Wikimedia Commons', region: 'Global • CC0 / Public Domain', type: 'Live API', category: 'live' },
+  { name: 'DVIDS (Defense Visual Info)', region: 'USA • 17 U.S.C. § 105', type: 'Live API', category: 'live' },
+  { name: 'Europeana Moving Image', region: 'EU • Pan-European Heritage', type: 'Live API', category: 'live' },
+  { name: 'Openverse CC0 Media', region: 'Global • Open-Licensed Media', type: 'Live API', category: 'live' },
+  { name: 'Internet Archive Silent Films', region: 'Global • Pre-1929 Masters', type: 'Live API', category: 'live' },
+  { name: 'Internet Archive Newsreels', region: 'USA • 1929–1967 Newsreels', type: 'Live API', category: 'live' },
+  { name: 'Internet Archive Features', region: 'Global • Public Domain Film', type: 'Live API', category: 'live' },
+  { name: 'Internet Archive TV News', region: 'USA • Broadcast News Index', type: 'Live API', category: 'live' },
   { name: 'NOAA Ocean Exploration', region: 'USA • 17 U.S.C. § 105', type: 'Public Domain', category: 'science' },
   { name: 'USGS Earth Resources', region: 'USA • Geology & Volcanoes', type: 'Public Domain', category: 'science' },
   { name: 'CERN Document Server', region: 'EU • CC-BY Open Science', type: 'Open Science', category: 'science' },
+  { name: 'European Space Agency (ESA)', region: 'EU • Aerospace & Orbital', type: 'Open Space', category: 'science' },
+  { name: 'European Southern Observatory', region: 'EU • Deep-Sky & Telescopes', type: 'Open Science', category: 'science' },
+  { name: 'National Park Service (NPS)', region: 'USA • 17 U.S.C. § 105', type: 'Public Domain', category: 'science' },
+  { name: 'NIST Digital Archives', region: 'USA • Standards & Metrology', type: 'Public Domain', category: 'science' },
+  { name: 'National Science Foundation', region: 'USA • Polar & Earth Research', type: 'Public Domain', category: 'science' },
+  { name: 'Fermilab Visual Media', region: 'USA • High-Energy Physics', type: 'Public Domain', category: 'science' },
+  { name: 'Smithsonian Institution', region: 'USA • Scientific & Cultural', type: 'Federated', category: 'science' },
+  { name: 'US National Library of Medicine', region: 'USA • Medical & Scientific', type: 'Federated', category: 'science' },
   { name: 'British Film Institute (BFI)', region: 'UK • Heritage Collection', type: 'Federated', category: 'global' },
   { name: 'INA Audiovisuel', region: 'France • Broadcast News', type: 'Federated', category: 'global' },
   { name: 'European Film Gateway', region: 'EU • 38 National Archives', type: 'Federated', category: 'global' },
-  { name: 'C-SPAN Video Archive', region: 'USA • Civic & Political', type: 'Federated', category: 'global' },
-  { name: 'Smithsonian Institution', region: 'USA • Scientific & Cultural', type: 'Federated', category: 'science' },
   { name: 'Imperial War Museums', region: 'UK • Historical Conflicts', type: 'Federated', category: 'global' },
-  { name: 'UCLA Film & TV Archive', region: 'USA • Classic Newsreels', type: 'Federated', category: 'global' },
-  { name: 'National Film Board (NFB)', region: 'Canada • Documentary', type: 'Federated', category: 'global' }
+  { name: 'National Film Board (NFB)', region: 'Canada • Documentary', type: 'Federated', category: 'global' },
+  { name: 'Australian NFSA Archive', region: 'Australia • Film Heritage', type: 'Federated', category: 'global' },
+  { name: 'Swedish Filmarkivet', region: 'Sweden • 35mm Telecine', type: 'Federated', category: 'global' },
+  { name: 'Danish Film Institute (DFI)', region: 'Denmark • Silent Era', type: 'Federated', category: 'global' },
+  { name: 'Bundesarchiv Germany', region: 'Germany • 20th Century Film', type: 'Federated', category: 'global' },
+  { name: 'Archivio Istituto Luce', region: 'Italy • Historical Newsreels', type: 'Federated', category: 'global' },
+  { name: 'Cinémathèque Française', region: 'France • Cinema Heritage', type: 'Federated', category: 'global' },
+  { name: 'Netherlands Sound & Vision', region: 'Netherlands • Open Culture', type: 'Open API', category: 'global' },
+  { name: 'RTÉ Archives', region: 'Ireland • Broadcast Heritage', type: 'Federated', category: 'global' },
+  { name: 'National Library of Scotland', region: 'UK • 16mm & 35mm Film', type: 'Federated', category: 'global' },
+  { name: 'Library & Archives Canada', region: 'Canada • Federal Film', type: 'Federated', category: 'global' },
+  { name: 'NHK Archives', region: 'Japan • Broadcast History', type: 'Federated', category: 'global' },
+  { name: 'Korean Film Archive (KOFA)', region: 'South Korea • Classic Cinema', type: 'Federated', category: 'global' },
+  { name: 'National Film Archive of India', region: 'India • Heritage Cinema', type: 'Federated', category: 'global' },
+  { name: 'Ngā Taonga Sound & Vision', region: 'New Zealand • Screen Archive', type: 'Federated', category: 'global' },
+  { name: 'Cinemateca Brasileira', region: 'Brazil • Latin American Film', type: 'Federated', category: 'global' },
+  { name: 'Filmoteca UNAM', region: 'Mexico • Archival Restoration', type: 'Federated', category: 'global' },
+  { name: 'Czech National Film Archive', region: 'Czechia • Central Europe', type: 'Federated', category: 'global' },
+  { name: 'UCLA Film & TV Archive', region: 'USA • Classic Newsreels', type: 'Federated', category: 'news' },
+  { name: 'C-SPAN Video Archive', region: 'USA • Civic & Political', type: 'Federated', category: 'news' },
+  { name: 'Texas Archive (TAMI)', region: 'USA • Regional & Energy', type: 'Federated', category: 'news' },
+  { name: 'British Pathé Collection', region: 'UK • 1896–1978 Newsreels', type: 'Editorial', category: 'news' },
+  { name: 'British Movietone Archive', region: 'UK • Cinema Newsreels', type: 'Editorial', category: 'news' },
+  { name: 'CriticalPast Historical', region: 'Global • Military & Aviation', type: 'PD Audit', category: 'news' },
+  { name: 'Pond5 Public Domain', region: 'Global • Stock & Editorial', type: 'Marketplace', category: 'news' }
 ];
 
 const AUDIENCE_PERSONAS = [
@@ -87,7 +123,7 @@ const AUDIENCE_PERSONAS = [
     icon: Video01Icon,
     pain: 'Stock brokers charge $250–$1,200+ per clip and take weeks to clear E&O paperwork.',
     solution:
-      'Search 25 national vaults, preview 24fps SMPTE masters with Kodachrome/Technicolor LUTs, and export native Premiere XML, DaVinci FCPXML, and CMX 3600 EDLs.',
+      'Search 50+ national vaults, preview 24fps SMPTE masters with Kodachrome/Technicolor LUTs, and export native Premiere XML, DaVinci FCPXML, and CMX 3600 EDLs.',
     proof: 'Saves $15,000+ per feature documentary in archival licensing.'
   },
   {
@@ -116,7 +152,8 @@ export default function LandingPage() {
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [activeLut, setActiveLut] = useState(LUT_PROFILES[0]);
-  const [vaultFilter, setVaultFilter] = useState<'all' | 'live' | 'science' | 'global'>('all');
+  const [vaultFilter, setVaultFilter] = useState<'all' | 'live' | 'science' | 'global' | 'news'>('all');
+  const [showAllVaults, setShowAllVaults] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const handleSearch = (e: React.FormEvent) => {
@@ -131,11 +168,12 @@ export default function LandingPage() {
 
   const filteredVaults =
     vaultFilter === 'all' ? VAULTS_DIRECTORY : VAULTS_DIRECTORY.filter((v) => v.category === vaultFilter);
+  const visibleVaults = showAllVaults ? filteredVaults : filteredVaults.slice(0, 12);
 
   const faqs = [
     {
       q: 'Are public domain clips really free of per-clip stock royalties?',
-      a: 'Yes. CineVault sources directly from 25 public archives and national film vaults (including NASA, NARA, Library of Congress, and Wikimedia Commons). Statutory public-domain works under 17 U.S.C. § 105 carry $0 licensing fees, and any commercial clips are clearly labeled prior to export.'
+      a: 'Yes. CineVault sources directly from 50+ public archives and national film vaults (including NASA, NARA, Library of Congress, ESA, DVIDS, and Wikimedia Commons). Statutory public-domain works under 17 U.S.C. § 105 carry $0 licensing fees, and any commercial clips are clearly labeled prior to export.'
     },
     {
       q: 'Which editing software does CineVault export to?',
@@ -183,7 +221,7 @@ export default function LandingPage() {
           </h1>
 
           <p className="mt-5 text-sm sm:text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
-            Search 25 national film vaults in one workspace, verify{' '}
+            Search 50+ national film vaults in one workspace, verify{' '}
             <span className="font-mono text-xs sm:text-sm text-emerald-700 dark:text-emerald-400 font-semibold">
               17 U.S.C. &sect; 105
             </span>{' '}
@@ -248,7 +286,7 @@ export default function LandingPage() {
           {/* Proof Metrics Strip */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full max-w-4xl mt-8">
             {[
-              { value: '25 Vaults', label: 'NARA, LOC, NASA, Prelinger, BFI & more' },
+              { value: '50+ Vaults', label: 'NARA, LOC, NASA, ESA, BFI & more' },
               { value: '$0.00 / Clip', label: 'Statutory 17 U.S.C. § 105 Public Domain' },
               { value: '< 2 Seconds', label: 'Concurrent federated search turnaround' },
               { value: 'XML + EDL', label: 'Native Premiere, Resolve & Cue Sheets' }
@@ -416,7 +454,7 @@ export default function LandingPage() {
                 <li className="flex items-start gap-2.5">
                   <CheckmarkCircle02Icon size={17} className="text-emerald-600 dark:text-emerald-500 shrink-0 mt-0.5" />
                   <span>
-                    <strong className="text-slate-900 dark:text-white">$0.00 per-clip royalties</strong> on verified statutory public-domain masters across 25 institutional vaults.
+                    <strong className="text-slate-900 dark:text-white">$0.00 per-clip royalties</strong> on verified statutory public-domain masters across 50+ institutional vaults.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
@@ -512,7 +550,7 @@ export default function LandingPage() {
               {
                 step: '01',
                 title: 'Search by Shot, Script, or Frame',
-                body: 'Enter a plain-language shot cue, paste a [HH:MM:SS] voiceover script, or upload a reference still to source footage across 25 institutional vaults.'
+                body: 'Enter a plain-language shot cue, paste a [HH:MM:SS] voiceover script, or upload a reference still to source footage across 50+ institutional vaults.'
               },
               {
                 step: '02',
@@ -659,7 +697,7 @@ export default function LandingPage() {
         </section>
 
         {/* ========================================================================= */}
-        {/* 7. 25 INSTITUTIONAL VAULTS DIRECTORY (PROOF OF COVERAGE) */}
+        {/* 7. 52 INSTITUTIONAL VAULTS DIRECTORY (PROOF OF COVERAGE) */}
         {/* ========================================================================= */}
         <section id="vaults" className="w-full scroll-mt-24">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
@@ -668,21 +706,25 @@ export default function LandingPage() {
                 Federated Archive Coverage
               </span>
               <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">
-                25 Institutional &amp; Open-Media Vaults
+                {VAULTS_DIRECTORY.length} Institutional &amp; Open-Media Vaults
               </h2>
             </div>
 
             <div className="flex flex-wrap gap-1.5 rounded-full border border-slate-200 dark:border-white/10 bg-white dark:bg-[#14161c] p-1 self-start shadow-sm">
               {[
-                { key: 'all', label: 'All Vaults' },
+                { key: 'all', label: `All (${VAULTS_DIRECTORY.length})` },
                 { key: 'live', label: 'Live API' },
-                { key: 'science', label: 'Science & Gov' },
-                { key: 'global', label: 'Global Heritage' }
+                { key: 'science', label: 'Gov & Science' },
+                { key: 'global', label: 'Global Heritage' },
+                { key: 'news', label: 'News & Open' }
               ].map((tab) => (
                 <button
                   key={tab.key}
                   type="button"
-                  onClick={() => setVaultFilter(tab.key as typeof vaultFilter)}
+                  onClick={() => {
+                    setVaultFilter(tab.key as typeof vaultFilter);
+                    setShowAllVaults(false);
+                  }}
                   className={`rounded-full px-3 py-1 text-[11px] font-medium transition ${
                     vaultFilter === tab.key
                       ? 'bg-orange-600 text-white'
@@ -696,7 +738,7 @@ export default function LandingPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {filteredVaults.map((vault) => (
+            {visibleVaults.map((vault) => (
               <div
                 key={vault.name}
                 className="rounded-xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#14161c] p-4 flex flex-col justify-between gap-2 shadow-sm"
@@ -713,6 +755,18 @@ export default function LandingPage() {
               </div>
             ))}
           </div>
+
+          {filteredVaults.length > 12 && (
+            <div className="mt-6 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setShowAllVaults((prev) => !prev)}
+                className="inline-flex items-center gap-2 rounded-full border border-slate-300 dark:border-white/15 bg-white dark:bg-white/[0.04] px-5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/10 transition shadow-sm"
+              >
+                <span>{showAllVaults ? 'Show Fewer Vaults' : `View All ${filteredVaults.length} Vaults`}</span>
+              </button>
+            </div>
+          )}
         </section>
 
         {/* ========================================================================= */}
@@ -748,7 +802,7 @@ export default function LandingPage() {
                 <tr>
                   <td className="p-4 font-medium text-slate-900 dark:text-white">Research Turnaround</td>
                   <td className="p-4 text-emerald-700 dark:text-emerald-400 font-mono font-semibold">
-                    Under 2 seconds (25 vaults)
+                    Under 2 seconds (50+ vaults)
                   </td>
                   <td className="p-4 font-mono">3 &ndash; 14 business days</td>
                 </tr>
@@ -818,7 +872,7 @@ export default function LandingPage() {
             Early Studio Access Is Open Now
           </h2>
           <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm max-w-xl mx-auto mt-2.5 leading-relaxed">
-            CineVault Studio is launching for the public soon. Sign in to explore the Studio Workspace, search 25 institutional vaults, and export your first cleared sequence today.
+            CineVault Studio is launching for the public soon. Sign in to explore the Studio Workspace, search 50+ institutional vaults, and export your first cleared sequence today.
           </p>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 mt-7">

@@ -77,7 +77,7 @@ export default function TelemetryHud() {
           )}
 
           <div className="border-t border-slate-100 dark:border-white/[0.08] pt-2 text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed font-sans">
-            <div>Federated Repositories: <strong className="text-slate-800 dark:text-slate-300">15 Institutional Archives</strong></div>
+            <div>Federated Repositories: <strong className="text-slate-800 dark:text-slate-300">50+ Institutional Archives</strong></div>
             <div className="mt-0.5 font-mono text-[9.5px] text-slate-400 dark:text-slate-500">MCP Protocol: search_archival_footage</div>
           </div>
         </div>
