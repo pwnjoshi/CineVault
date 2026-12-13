@@ -6,7 +6,7 @@
       "client": "Studio Master",
       "frame_rate": 24,
       "created_at": "2026-12-10T16:24:21.066Z",
-      "updated_at": "2026-12-13T14:05:37.381Z"
+      "updated_at": "2026-12-13T14:09:39.990Z"
     }
   ],
   "projectShortlists": {
@@ -925,6 +925,35 @@
         "monitored": true,
         "project_id": "default",
         "saved_at": "2026-12-13T14:05:37.381Z"
+      },
+      {
+        "id": "cand-bj2m2u-10",
+        "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+        "source_name": "UCLA Film & Television Archive",
+        "source_url": "https://archive.org/details/DuckandC1951",
+        "thumbnail_url": "https://archive.org/services/img/DuckandC1951",
+        "preview_video_url": "https://archive.org/download/DuckandC1951/DuckandC1951.ia.mp4",
+        "price": "$0.00 (Public Domain)",
+        "price_numeric": 0,
+        "license_scope": "Public Domain Mark 1.0 (Free Unrestricted Use)",
+        "resolution": "1080p 24fps (16mm / 35mm Telecine Scan)",
+        "color_profile": "Nitrate 35mm B&W",
+        "era": "1930s-1960s",
+        "duration": "03:42",
+        "timecode_in": "00:01:14:00",
+        "timecode_out": "00:01:45:12",
+        "pd_claim": "verified",
+        "relevance_score": 0.94,
+        "notes": "UCLA Film & Television Archive 35mm nitrate restoration of historic Hearst Metrotone newsreel series.",
+        "clearance_details": {
+          "provenance": "Archival repository: UCLA Film & Television Archive",
+          "copyright_status": "Statutory Public Domain",
+          "eo_risk_rating": "LOW (Statutory Public Domain)",
+          "commercial_readiness": "100% Cleared for Worldwide Theatrical & Streaming"
+        },
+        "monitored": true,
+        "project_id": "default",
+        "saved_at": "2026-12-13T14:09:39.990Z"
       }
     ]
   },
@@ -1843,6 +1872,35 @@
       "monitored": true,
       "project_id": "default",
       "saved_at": "2026-12-13T14:05:37.381Z"
+    },
+    {
+      "id": "cand-bj2m2u-10",
+      "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+      "source_name": "UCLA Film & Television Archive",
+      "source_url": "https://archive.org/details/DuckandC1951",
+      "thumbnail_url": "https://archive.org/services/img/DuckandC1951",
+      "preview_video_url": "https://archive.org/download/DuckandC1951/DuckandC1951.ia.mp4",
+      "price": "$0.00 (Public Domain)",
+      "price_numeric": 0,
+      "license_scope": "Public Domain Mark 1.0 (Free Unrestricted Use)",
+      "resolution": "1080p 24fps (16mm / 35mm Telecine Scan)",
+      "color_profile": "Nitrate 35mm B&W",
+      "era": "1930s-1960s",
+      "duration": "03:42",
+      "timecode_in": "00:01:14:00",
+      "timecode_out": "00:01:45:12",
+      "pd_claim": "verified",
+      "relevance_score": 0.94,
+      "notes": "UCLA Film & Television Archive 35mm nitrate restoration of historic Hearst Metrotone newsreel series.",
+      "clearance_details": {
+        "provenance": "Archival repository: UCLA Film & Television Archive",
+        "copyright_status": "Statutory Public Domain",
+        "eo_risk_rating": "LOW (Statutory Public Domain)",
+        "commercial_readiness": "100% Cleared for Worldwide Theatrical & Streaming"
+      },
+      "monitored": true,
+      "project_id": "default",
+      "saved_at": "2026-12-13T14:09:39.990Z"
     }
   ],
   "monitoredClips": [
@@ -3251,9 +3309,60 @@
           "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
         }
       ]
+    },
+    {
+      "id": "mon-1797170979992-yphj9",
+      "candidate_id": "cand-bj2m2u-10",
+      "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+      "source_url": "https://archive.org/details/DuckandC1951",
+      "source_name": "UCLA Film & Television Archive",
+      "initial_price": "$0.00 (Public Domain)",
+      "current_price": "$0.00 (Public Domain)",
+      "watch_for": "Price or availability change",
+      "status": "active",
+      "last_checked_at": "2026-12-13T14:09:39.992Z",
+      "change_history": [
+        {
+          "timestamp": "2026-12-13T14:09:39.992Z",
+          "message": "Parallel Monitor task registered for URL: https://archive.org/details/DuckandC1951"
+        }
+      ]
+    },
+    {
+      "id": "mon-1797170980045-j9yth",
+      "candidate_id": "cand-bj2m2u-10",
+      "title": "UCLA Hearst Metrotone Newsreel Preservation Master",
+      "source_url": "https://archive.org/details/DuckandC1951",
+      "source_name": "UCLA Film & Television Archive",
+      "initial_price": "$0.00 (Public Domain)",
+      "current_price": "$0.00 (Public Domain)",
+      "watch_for": "Price discount or license scope alteration",
+      "status": "active",
+      "last_checked_at": "2026-12-13T14:09:40.054Z",
+      "change_history": [
+        {
+          "timestamp": "2026-12-13T14:09:40.045Z",
+          "message": "Parallel Monitor task registered for URL: https://archive.org/details/DuckandC1951"
+        },
+        {
+          "timestamp": "2026-12-13T14:09:40.054Z",
+          "message": "Parallel Monitor scan verified: Rights status active, zero clearance disputes detected on https://archive.org/details/DuckandC1951"
+        }
+      ]
     }
   ],
   "licenseRecords": [
+    {
+      "transaction_id": "lic_tx_ec46370eed48bcef",
+      "certificate_id": "EO-CERT-2291CA0D56A7",
+      "issued_at": "2026-12-13T14:09:42.202Z",
+      "project_id": "default",
+      "clip_id": "clip_nara_174_factory",
+      "source_url": "https://catalog.archives.gov/id/1154823",
+      "license_tier": "editorial_worldwide",
+      "fees_paid_usd": 0,
+      "payment_status": "CLEARED_AUTHORIZED"
+    },
     {
       "transaction_id": "lic_tx_430288e4ce27c3b2",
       "certificate_id": "EO-CERT-CF5A045DDCE1",
@@ -3354,5 +3463,5 @@
       "payment_status": "CLEARED_AUTHORIZED"
     }
   ],
-  "updatedAt": "2026-12-13T14:05:41.615Z"
+  "updatedAt": "2026-12-13T14:09:42.202Z"
 }

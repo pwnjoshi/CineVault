@@ -115,8 +115,9 @@ export function hasPermission(userRole: UserRole, requiredRole: UserRole): boole
  * Express Middleware: Require Authentication
  */
 export function requireAuth(req: Request, res: Response, next: NextFunction) {
-  // 1. Check Clerk Middleware context
-  const clerkAuth = (req as any).auth;
+  // 1. Check Clerk Middleware context (@clerk/express v2 uses req.auth(), v1 uses req.auth)
+  const rawAuth = (req as any).auth;
+  const clerkAuth = typeof rawAuth === 'function' ? rawAuth() : rawAuth;
   if (clerkAuth && clerkAuth.userId) {
     (req as any).user = {
       id: clerkAuth.userId,
