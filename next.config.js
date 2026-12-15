@@ -1,6 +1,7 @@
 const path = require('path');
 
 const API_PORT = process.env.INTERNAL_API_PORT || '5000';
+const isVercel = Boolean(process.env.VERCEL);
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -8,11 +9,10 @@ const nextConfig = {
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: 'archive.org' },
-      { protocol: 'https', hostname: 'ia800108.us.archive.org' },
-      { protocol: 'https', hostname: 'ia800201.us.archive.org' },
-      { protocol: 'https', hostname: 'ia800300.us.archive.org' },
-      { protocol: 'https', hostname: 'ia600000.us.archive.org' },
-      { protocol: 'https', hostname: 'ia900000.us.archive.org' },
+      { protocol: 'https', hostname: '*.us.archive.org' },
+      { protocol: 'https', hostname: 'upload.wikimedia.org' },
+      { protocol: 'https', hostname: 'images-assets.nasa.gov' },
+      { protocol: 'https', hostname: 'www.loc.gov' },
       { protocol: 'https', hostname: 'images.unsplash.com' },
       { protocol: 'https', hostname: 'img.clerk.com' }
     ]
@@ -22,6 +22,11 @@ const nextConfig = {
     return config;
   },
   async rewrites() {
+    if (isVercel) {
+      return [
+        { source: '/premiere', destination: '/premiere/index.html' }
+      ];
+    }
     return [
       { source: '/api/:path*', destination: `http://127.0.0.1:${API_PORT}/api/:path*` },
       { source: '/premiere', destination: `http://127.0.0.1:${API_PORT}/premiere/` },

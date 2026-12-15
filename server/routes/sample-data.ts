@@ -12,8 +12,14 @@ const router = Router();
  */
 router.get('/', (req: Request, res: Response) => {
   try {
-    const dataPath = path.join(__dirname, '..', '..', 'data', 'sample-queries.json');
-    if (fs.existsSync(dataPath)) {
+    const candidates = [
+      path.join(__dirname, '..', '..', 'data', 'sample-queries.json'),
+      path.join(__dirname, '..', 'data', 'sample-queries.json'),
+      path.join(process.cwd(), 'data', 'sample-queries.json'),
+      path.join(process.cwd(), '..', 'data', 'sample-queries.json')
+    ];
+    const dataPath = candidates.find((p) => fs.existsSync(p));
+    if (dataPath) {
       const raw = fs.readFileSync(dataPath, 'utf-8');
       const samples = JSON.parse(raw);
       return res.status(200).json({

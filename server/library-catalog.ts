@@ -413,3 +413,47 @@ export function searchCuratedLibrary(query: string, filters: any = {}): CuratedL
 
   return matched;
 }
+
+/**
+ * Semantic / Visual-Trait Similarity Search over Curated Archival Library (FEAT-6)
+ */
+export function findSimilarCuratedClips(
+  reference: { title?: string; era?: string; color_profile?: string; notes?: string; tags?: string[] },
+  excludeId?: string,
+  limit: number = 6
+): CuratedLibraryItem[] {
+  const refTokens = new Set(
+    `${reference.title || ''} ${reference.era || ''} ${reference.color_profile || ''} ${reference.notes || ''} ${(reference.tags || []).join(' ')}`
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((t) => t.length > 2)
+  );
+
+  const scored = CURATED_ARCHIVAL_LIBRARY.filter((item) => item.id !== excludeId).map((item) => {
+    const itemTokens = new Set(
+      `${item.title} ${item.excerpt} ${item.era || ''} ${item.color_profile || ''} ${item.tags.join(' ')}`
+        .toLowerCase()
+        .split(/[^a-z0-9]+/)
+        .filter((t) => t.length > 2)
+    );
+    let intersection = 0;
+    for (const tok of refTokens) {
+      if (itemTokens.has(tok)) intersection++;
+    }
+    const cosine = refTokens.size > 0 && itemTokens.size > 0
+      ? intersection / Math.sqrt(refTokens.size * itemTokens.size)
+      : 0;
+    const eraBonus = reference.era && item.era && item.era.toLowerCase() === reference.era.toLowerCase() ? 0.15 : 0;
+    const colorBonus =
+      reference.color_profile && item.color_profile && item.color_profile.toLowerCase() === reference.color_profile.toLowerCase()
+        ? 0.12
+        : 0;
+    const finalScore = Math.min(0.99, Math.max(0.5, cosine + eraBonus + colorBonus));
+    return { item: { ...item, score: parseFloat(finalScore.toFixed(2)) }, finalScore };
+  });
+
+  return scored
+    .sort((a, b) => b.finalScore - a.finalScore)
+    .slice(0, limit)
+    .map((x) => x.item);
+}

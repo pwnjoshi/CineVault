@@ -163,7 +163,7 @@ export default function VideoPlayerModal({ candidate, onClose, onAddToShortlist 
   };
 
   const handleExportLut = () => {
-    window.open(`/api/lut-generator?preset=${lut}`, '_blank');
+    window.open(`/api/lut-generator/generate?film_stock=${encodeURIComponent(lut)}&format=cube`, '_blank');
   };
 
   const thumb = candidate.thumbnail_url || 'https://archive.org/services/img/Doctorin1946';
@@ -299,32 +299,36 @@ export default function VideoPlayerModal({ candidate, onClose, onAddToShortlist 
             />
           )}
 
-          {/* 4K Split Comparison Slider */}
+          {/* Live Playing Video A/B LUT Split Comparison */}
           {show4kComparison && !useEmbed && (
-            <div className="absolute inset-0 z-30 pointer-events-auto select-none">
-              <div 
-                className="absolute inset-0 bg-cover bg-center grayscale filter contrast-125"
-                style={{ backgroundImage: `url('${thumb}')`, clipPath: `inset(0 ${100 - sliderPos}% 0 0)` }}
+            <div className="absolute inset-0 z-30 pointer-events-none select-none">
+              <div
+                className="absolute inset-0 bg-black/5 backdrop-grayscale"
+                style={{ clipPath: `inset(0 ${100 - sliderPos}% 0 0)` }}
               >
                 <span className="absolute top-3 left-3 rounded bg-black/75 px-2 py-1 text-[10px] font-mono font-medium text-slate-300 border border-white/10">
-                  RAW A-ROLL TELECINE
+                  UNGRADED RAW
                 </span>
               </div>
-              <div 
-                className="absolute inset-0 bg-cover bg-center filter saturate-150 contrast-125 brightness-105"
-                style={{ backgroundImage: `url('${thumb}')`, clipPath: `inset(0 0 0 ${sliderPos}%)` }}
+              <div
+                className="absolute inset-0 backdrop-saturate-150 backdrop-contrast-125"
+                style={{ clipPath: `inset(0 0 0 ${sliderPos}%)` }}
               >
                 <span className="absolute top-3 right-3 rounded bg-orange-600 px-2 py-1 text-[10px] font-mono font-medium text-white shadow-sm">
-                  CALIBRATED &amp; RESTORED
+                  GRADED ({lut.toUpperCase()})
                 </span>
               </div>
-              <input 
-                type="range" 
-                min="0" 
-                max="100" 
+              <div
+                className="absolute inset-y-0 w-0.5 bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.9)]"
+                style={{ left: `${sliderPos}%` }}
+              />
+              <input
+                type="range"
+                min="0"
+                max="100"
                 value={sliderPos}
                 onChange={(e) => setSliderPos(Number(e.target.value))}
-                className="absolute inset-x-0 bottom-4 z-40 mx-auto w-3/4 cursor-pointer accent-orange-500"
+                className="pointer-events-auto absolute inset-x-0 bottom-12 z-40 mx-auto w-3/4 cursor-pointer accent-orange-500"
               />
             </div>
           )}

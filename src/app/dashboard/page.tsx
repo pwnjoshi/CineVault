@@ -24,7 +24,11 @@ import {
   reorderShortlist,
   alignAudioToTimeline,
   checkoutLicense,
-  fetchLicenses
+  fetchLicenses,
+  undoShortlistAction,
+  findSimilarShots,
+  exportScriptTimeline,
+  getSseTicket
 } from '@/lib/api';
 import VideoPlayerModal from '@/components/VideoPlayerModal';
 import LegalCertificateModal from '@/components/LegalCertificateModal';
@@ -82,12 +86,16 @@ function DashboardContent() {
   const [copilotOpen, setCopilotOpen] = useState(false);
   const [copilotPrompt, setCopilotPrompt] = useState('');
   const [copilotLoading, setCopilotLoading] = useState(false);
-  const [copilotHistory, setCopilotHistory] = useState<Array<{ role: 'user' | 'assistant'; text: string; actions?: any[] }>>([
+  const [copilotHistory, setCopilotHistory] = useState<Array<{ role: 'user' | 'assistant'; text: string; actions?: any[]; requiresApproval?: boolean }>>([
     {
       role: 'assistant',
-      text: 'I am the CineVault Autonomous Producer. I have direct access to all 12 MCP tools and 25 institutional vaults. Ask me to source clips, create bins, audit rights, or export NLE timelines.'
+      text: 'I am the CineVault Autonomous Producer. I have direct access to all 12 MCP tools and 52 institutional vaults. Ask me to source clips, create bins, audit rights, or export NLE timelines.'
     }
   ]);
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [demoMode, setDemoMode] = useState(false);
+  const [canUndoBin, setCanUndoBin] = useState(false);
+  const [lastCopilotPrompt, setLastCopilotPrompt] = useState('');
   const [mcpManifest, setMcpManifest] = useState<any>(null);
   const [mcpOutput, setMcpOutput] = useState<string>('');
   const [mcpRunningTool, setMcpRunningTool] = useState<string | null>(null);
@@ -118,6 +126,7 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
     const targetQuery = searchQuery || query;
     if (!targetQuery.trim()) return;
     setLoading(true);
+    setApiError(null);
     try {
       const activeEra = overrides?.era ?? eraFilter;
       const activeLicense = overrides?.license ?? licenseFilter;
@@ -129,14 +138,16 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
         license_type: activeLicense !== 'all' ? activeLicense : undefined,
         color: activeColor !== 'all' ? activeColor : undefined
       };
-      const res = await searchArchivalFootage(targetQuery, filters, activeMode);
+      const res = await searchArchivalFootage(targetQuery, filters, activeMode, demoMode);
       setCandidates(res.candidates);
       if (res.candidates.length > 0) {
         setSelectedCandidate(res.candidates[0]);
+      } else {
+        setSelectedCandidate(null);
       }
       showNotification(`Retrieved ${res.candidates.length} candidates in ${res.execution_time_ms}ms`);
-    } catch {
-      setCandidates(SAMPLE_CANDIDATES);
+    } catch (err: any) {
+      setApiError(err?.message || 'Could not reach archival search backend. Enable Demo Mode to preview sample footage.');
     } finally {
       setLoading(false);
     }
@@ -178,21 +189,36 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
 
   // Live SSE sync with Premiere Pro UXP panel and other tabs
   useEffect(() => {
-    const es = new EventSource('/api/live-sync');
-    es.onmessage = (evt) => {
-      try {
-        const msg = JSON.parse(evt.data);
-        if (msg.type === 'shortlist_added' || msg.type === 'shortlist_removed' || msg.type === 'shortlist_updated' || msg.type === 'shortlist_reordered') {
-          const pid = msg.data?.project_id || 'default';
-          if (pid === activeProjectId && Array.isArray(msg.data?.shortlist)) {
-            setShortlist(msg.data.shortlist);
+    let es: EventSource | null = null;
+    let cancelled = false;
+    getSseTicket().then((ticket) => {
+      if (cancelled) return;
+      const url = ticket ? `/api/live-sync?ticket=${encodeURIComponent(ticket)}` : '/api/live-sync';
+      es = new EventSource(url);
+      es.onmessage = (evt) => {
+        try {
+          const msg = JSON.parse(evt.data);
+          if (
+            msg.type === 'shortlist_added' ||
+            msg.type === 'shortlist_removed' ||
+            msg.type === 'shortlist_updated' ||
+            msg.type === 'shortlist_reordered'
+          ) {
+            const payload = msg.payload || msg.data;
+            const pid = payload?.project_id || 'default';
+            if (pid === activeProjectId && Array.isArray(payload?.shortlist)) {
+              setShortlist(payload.shortlist);
+            }
           }
+        } catch {
+          // ignore heartbeat/non-JSON frames
         }
-      } catch {
-        // ignore heartbeat/non-JSON frames
-      }
+      };
+    });
+    return () => {
+      cancelled = true;
+      if (es) es.close();
     };
-    return () => es.close();
   }, [activeProjectId]);
 
   useEffect(() => {
@@ -304,19 +330,30 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
     }
   };
 
-  const handleRunCopilot = async (e?: React.FormEvent, preset?: string) => {
+  const handleRunCopilot = async (e?: React.FormEvent, preset?: string, confirmUnverified: boolean = false) => {
     if (e) e.preventDefault();
     const prompt = (preset || copilotPrompt).trim();
     if (!prompt) return;
-    setCopilotHistory(prev => [...prev, { role: 'user', text: prompt }]);
+    setLastCopilotPrompt(prompt);
+    setCopilotHistory((prev) => [...prev, { role: 'user', text: prompt }]);
     if (!preset) setCopilotPrompt('');
     setCopilotLoading(true);
     try {
-      const res = await runStudioCopilot(prompt, activeProjectId);
-      setCopilotHistory(prev => [
+      const historyPayload = copilotHistory.slice(-6).map((m) => ({
+        role: (m.role === 'assistant' ? 'model' : 'user') as 'user' | 'model',
+        text: m.text
+      }));
+      const res = await runStudioCopilot(prompt, activeProjectId, historyPayload, confirmUnverified);
+      setCopilotHistory((prev) => [
         ...prev,
-        { role: 'assistant', text: res.reply || 'Completed.', actions: res.actions || [] }
+        {
+          role: 'assistant',
+          text: res.reply || 'Completed.',
+          actions: res.actions || [],
+          requiresApproval: Boolean(res.requires_approval)
+        }
       ]);
+      setCanUndoBin(Boolean(res.can_undo));
       if (res.artifacts?.candidates) {
         setCandidates(res.artifacts.candidates);
       }
@@ -327,9 +364,54 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
       fetchShortlist(res.artifacts?.created_project?.id || activeProjectId).then(setShortlist).catch(() => {});
       showNotification(`Copilot executed ${res.actions?.length || 1} MCP tool(s)`);
     } catch {
-      setCopilotHistory(prev => [...prev, { role: 'assistant', text: 'Copilot encountered an error executing that workflow.' }]);
+      setCopilotHistory((prev) => [...prev, { role: 'assistant', text: 'Copilot encountered an error executing that workflow.' }]);
     } finally {
       setCopilotLoading(false);
+    }
+  };
+
+  const handleUndoBin = async () => {
+    try {
+      const restored = await undoShortlistAction(activeProjectId);
+      setShortlist(restored);
+      setCanUndoBin(false);
+      showNotification('Restored previous Project Bin snapshot');
+    } catch (err: any) {
+      showNotification(err?.message || 'Nothing to undo');
+    }
+  };
+
+  const handleFindSimilar = async (clip: ArchivalCandidate) => {
+    setLoading(true);
+    try {
+      const similar = await findSimilarShots(clip);
+      if (similar.length > 0) {
+        setCandidates(similar);
+        setSelectedCandidate(similar[0]);
+        showNotification(`Found ${similar.length} visually similar shots`);
+      }
+    } catch {
+      showNotification('Could not find similar shots');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleExportScriptXml = async () => {
+    if (!timelineResult?.scenes?.length) return;
+    try {
+      const blob = await exportScriptTimeline(timelineResult.scenes, 'premiere_xml');
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'cinevault_script_sequence.xml';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showNotification('Exported Script Breakdown Premiere XML');
+    } catch {
+      showNotification('Failed to export Script XML');
     }
   };
 
@@ -419,17 +501,19 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
   };
 
   const computeTotalBinRuntime = () => {
+    const activeProj = projects.find((p) => p.id === activeProjectId);
+    const fps = Math.max(1, Math.round(activeProj?.frame_rate || 24));
     let totalSec = 0;
-    shortlist.forEach(c => {
+    shortlist.forEach((c) => {
       const toSec = (tc?: string | null) => {
         if (!tc) return 0;
         const p = tc.split(':').map(Number);
         if (p.length !== 4 || p.some(isNaN)) return 0;
-        return p[0] * 3600 + p[1] * 60 + p[2] + p[3] / 24;
+        return p[0] * 3600 + p[1] * 60 + p[2] + p[3] / fps;
       };
       const inS = toSec(c.timecode_in || '00:00:00:00');
       const outS = toSec(c.timecode_out || '00:00:30:00');
-      totalSec += outS > inS ? (outS - inS) : 30;
+      totalSec += outS > inS ? outS - inS : 30;
     });
     const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
     const ss = String(Math.floor(totalSec % 60)).padStart(2, '0');
@@ -686,7 +770,34 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
                       Reset Filters
                     </button>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => setDemoMode((prev) => !prev)}
+                    className={`rounded border px-2.5 py-1 text-[11px] font-mono transition ${
+                      demoMode
+                        ? 'border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                        : 'border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-black/30 text-slate-500 dark:text-slate-400'
+                    }`}
+                  >
+                    {demoMode ? 'Demo Mode: ON' : 'Demo Mode: OFF'}
+                  </button>
                 </div>
+
+                {apiError && (
+                  <div className="mt-2.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-700 dark:text-rose-300 flex flex-wrap items-center justify-between gap-2">
+                    <span>{apiError}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDemoMode(true);
+                        setApiError(null);
+                      }}
+                      className="rounded bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-rose-500 transition"
+                    >
+                      Use Sample Demo Data
+                    </button>
+                  </div>
+                )}
 
                 {/* Director Cue Chips */}
                 <div className="flex flex-wrap items-center gap-2 mt-2.5 pt-2 border-t border-slate-100 dark:border-white/[0.06] text-xs text-slate-500 dark:text-slate-400">
@@ -751,8 +862,14 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
                             <PlayIcon size={16} />
                           </div>
                         </div>
-                        <span className="absolute bottom-2 left-2 rounded bg-black/75 px-1.5 py-0.5 text-[9px] font-mono font-medium text-emerald-400 border border-emerald-500/30">
-                          17 U.S.C. § 105
+                        <span className={`absolute bottom-2 left-2 rounded bg-black/75 px-1.5 py-0.5 text-[9px] font-mono font-medium border ${
+                          clip.pd_claim === 'verified'
+                            ? 'text-emerald-400 border-emerald-500/30'
+                            : clip.pd_claim === 'unverified'
+                              ? 'text-amber-400 border-amber-500/30'
+                              : 'text-rose-400 border-rose-500/30'
+                        }`}>
+                          {clip.pd_claim === 'verified' ? '17 U.S.C. § 105 / PD' : clip.pd_claim === 'unverified' ? 'Unverified Claim' : 'Commercial'}
                         </span>
                       </div>
 
@@ -762,12 +879,19 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
                         <strong className="text-emerald-600 dark:text-emerald-400 font-normal">{clip.price || '$0.00'}</strong>
                       </div>
 
-                      <div className="flex items-center gap-1.5 mt-2.5 pt-2 border-t border-slate-100 dark:border-white/[0.06]">
+                      <div className="flex flex-wrap items-center gap-1.5 mt-2.5 pt-2 border-t border-slate-100 dark:border-white/[0.06]">
                         <button 
                           onClick={(e) => { e.stopPropagation(); setActiveModalCandidate(clip); }}
                           className="flex-1 rounded border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 py-1.5 text-center text-[11px] font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10 transition"
                         >
                           Viewfinder
+                        </button>
+                        <button
+                          onClick={(e) => { e.stopPropagation(); handleFindSimilar(clip); }}
+                          className="rounded border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] px-2 py-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition"
+                          title="Find visually similar archival shots"
+                        >
+                          Similar
                         </button>
                         <button
                           onClick={(e) => { e.stopPropagation(); toggleComparePin(clip.id); }}
@@ -809,15 +933,21 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
                   </div>
                   <div className="rounded bg-slate-50 dark:bg-black/30 p-2.5 flex justify-between border border-slate-200 dark:border-white/[0.04]">
                     <span className="text-slate-500 dark:text-slate-400">Copyright Status:</span>
-                    <strong className="text-emerald-600 dark:text-emerald-400 font-medium">17 U.S.C. § 105 Exemption</strong>
+                    <strong className={`font-medium ${selectedCandidate.pd_claim === 'verified' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
+                      {selectedCandidate.pd_claim === 'verified'
+                        ? (selectedCandidate.license_scope || '17 U.S.C. § 105 / Public Domain')
+                        : selectedCandidate.pd_claim === 'unverified'
+                          ? 'Unverified (Review Required)'
+                          : 'Commercial License Required'}
+                    </strong>
                   </div>
                   <div className="rounded bg-slate-50 dark:bg-black/30 p-2.5 flex justify-between border border-slate-200 dark:border-white/[0.04]">
                     <span className="text-slate-500 dark:text-slate-400">Scan Resolution:</span>
                     <strong className="text-slate-800 dark:text-slate-200 font-medium">{selectedCandidate.resolution || '1080p Telecine'}</strong>
                   </div>
                   <div className="rounded bg-slate-50 dark:bg-black/30 p-2.5 flex justify-between border border-slate-200 dark:border-white/[0.04]">
-                    <span className="text-slate-500 dark:text-slate-400">Public Domain Fee:</span>
-                    <strong className="text-emerald-600 dark:text-emerald-400 font-medium">$0.00 (Public Record)</strong>
+                    <span className="text-slate-500 dark:text-slate-400">License Fee:</span>
+                    <strong className="text-emerald-600 dark:text-emerald-400 font-medium">{selectedCandidate.price || '$0.00 (Public Domain)'}</strong>
                   </div>
                 </div>
 
@@ -898,14 +1028,12 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
                       <VolumeHighIcon size={14} />
                       <span>Play Narration Track</span>
                     </button>
-                    <a
-                      href="/api/shortlist/export?format=xml"
-                      target="_blank"
-                      rel="noreferrer"
+                    <button
+                      onClick={handleExportScriptXml}
                       className="flex items-center gap-1.5 rounded-lg bg-orange-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-orange-500 transition"
                     >
                       <span>Export Premiere XML</span>
-                    </a>
+                    </button>
                   </div>
                 </div>
 
@@ -1011,6 +1139,14 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
                   <a href={`/api/shortlist/export?format=cuesheet&projectId=${encodeURIComponent(activeProjectId)}`} target="_blank" rel="noreferrer" className="rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 transition">
                     Cue Sheet (.csv)
                   </a>
+                  <a href={`/api/shortlist/export?format=bundle&projectId=${encodeURIComponent(activeProjectId)}`} target="_blank" rel="noreferrer" className="rounded-lg border border-purple-500/25 bg-purple-500/10 px-3 py-1.5 text-xs font-medium text-purple-700 dark:text-purple-300 hover:bg-purple-500/20 transition">
+                    Full Bundle (.zip)
+                  </a>
+                  {canUndoBin && (
+                    <button onClick={handleUndoBin} className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 transition">
+                      Undo Bin Action
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -1393,7 +1529,7 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
               </div>
               <div>
                 <h3 className="text-xs font-bold text-slate-900 dark:text-white">CineVault AI Producer</h3>
-                <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400">12 MCP Tools &bull; 25 Vaults Connected</span>
+                <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400">12 MCP Tools &bull; 52 Vaults Connected</span>
               </div>
             </div>
             <button
@@ -1433,6 +1569,16 @@ Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and
                         <span>{a.latency_ms}ms</span>
                       </div>
                     ))}
+                  </div>
+                )}
+                {msg.requiresApproval && lastCopilotPrompt && (
+                  <div className="mt-2.5 pt-2 border-t border-amber-500/30 flex items-center gap-2">
+                    <button
+                      onClick={() => handleRunCopilot(undefined, lastCopilotPrompt, true)}
+                      className="rounded bg-amber-600 px-2.5 py-1 text-[10px] font-semibold text-white hover:bg-amber-500 transition"
+                    >
+                      Approve &amp; Add Unverified Clips
+                    </button>
                   </div>
                 )}
               </div>

@@ -4,10 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CineVault Premiere Pro Panel</title>
-  <base href="/premiere/">
-  <link rel="stylesheet" href="/premiere/style.css">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="alternate icon" href="/favicon.svg">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="alternate icon" href="./favicon.svg">
 </head>
 <body class="uxp-body">
   <div class="panel-container">
@@ -22,6 +21,9 @@
           <span class="dot-online" id="status-indicator"></span>
           <span class="status-text" id="status-label">Connected</span>
         </div>
+        <button id="toggle-sync-key-btn" class="web-studio-link" title="Configure Studio Sync Key for UXP">
+          <span>Key</span>
+        </button>
         <a href="/dashboard" target="_blank" class="web-studio-link" title="Open Full Studio Dashboard">
           <span>Web Studio</span>
           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
@@ -29,16 +31,27 @@
       </div>
     </header>
 
+    <!-- Collapsible UXP Studio Sync Key Bar -->
+    <div id="sync-key-bar" class="agent-status-bar hidden" style="justify-content: space-between; gap: 6px;">
+      <input
+        type="password"
+        id="studio-sync-key-input"
+        placeholder="Paste Studio Sync Key (cv_key_...)"
+        style="flex:1; background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.15); color:#fff; border-radius:4px; padding:4px 8px; font-size:11px;"
+      />
+      <button id="save-sync-key-btn" class="mini-export-btn" style="padding:4px 10px;">Save</button>
+    </div>
+
     <!-- Search Input Area -->
     <section class="search-section">
       <div class="search-bar">
-        <input 
-          type="text" 
-          id="panel-search-input" 
-          placeholder="Describe missing archival shot..." 
+        <input
+          type="text"
+          id="panel-search-input"
+          placeholder="Describe missing archival shot..."
           value="black-and-white footage of a crowded factory floor, 1960s, USA"
         />
-        <button id="panel-search-btn" class="btn-search" title="Search via Gemini Enterprise & Parallel">
+        <button id="panel-search-btn" class="btn-search" title="Search across 52 institutional vaults">
           <span id="search-btn-icon">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
           </span>
@@ -58,7 +71,7 @@
     <!-- Execution Status Bar -->
     <div id="agent-status-bar" class="agent-status-bar hidden">
       <svg class="agent-pulse-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-      <span id="agent-status-text">Gemini agent analyzing shot & Parallel searching...</span>
+      <span id="agent-status-text">CineVault agent analyzing shot & searching archives...</span>
     </div>
 
     <!-- Results List -->
@@ -116,6 +129,6 @@
     </div>
   </div>
 
-  <script src="/premiere/index.js"></script>
+  <script src="./index.js"></script>
 </body>
 </html>

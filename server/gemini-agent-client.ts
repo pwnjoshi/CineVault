@@ -84,7 +84,11 @@ export class GeminiAgentClient {
   /**
    * Run full multi-step agent orchestration pipeline with optional director filters
    */
-  async orchestrateShotSearch(shotQuery: string, filters?: SearchFilters): Promise<OrchestrationResult> {
+  async orchestrateShotSearch(
+    shotQuery: string,
+    filters?: SearchFilters,
+    mode: 'fast' | 'turbo' | 'deep' = 'fast'
+  ): Promise<OrchestrationResult> {
     const startTime = Date.now();
     const traceId = `trace-${Date.now()}`;
     const steps: AgentExecutionTrace['steps'] = [];
@@ -109,7 +113,8 @@ export class GeminiAgentClient {
     // STEP 2: Parallel Search Tool Call
     const t1 = Date.now();
     console.log(`[GeminiAgentClient] Tool Call -> parallel_search with ${decomposedQueries.length} queries`);
-    const searchResponse = await parallelClient.search(shotQuery, decomposedQueries, filters);
+    const parallelMode = mode === 'deep' ? 'advanced' : mode;
+    const searchResponse = await parallelClient.search(shotQuery, decomposedQueries, filters, undefined, parallelMode);
     const searchLatency = Date.now() - t1;
 
     steps.push({
@@ -126,48 +131,46 @@ export class GeminiAgentClient {
       description: `Parallel Search API queried global archives and returned ${searchResponse.results.length} candidate source pages.`
     });
 
-    // STEP 3: Parallel Extract Tool Calls (Per Candidate Page)
+    // STEP 3: Parallel Extract Tool Calls (Concurrent across candidate URLs)
     const t2 = Date.now();
-    console.log(`[GeminiAgentClient] Tool Call -> parallel_extract across candidate URLs`);
-    const extractedCandidates: Candidate[] = [];
-
-    for (let i = 0; i < searchResponse.results.length; i++) {
-      const resultItem = searchResponse.results[i];
-      const extractResult = await parallelClient.extract(resultItem.url);
-
+    console.log(`[GeminiAgentClient] Tool Call -> parallel_extract across ${searchResponse.results.length} candidate URLs`);
+    const extractResults = await Promise.all(
+      searchResponse.results.map((resultItem) => parallelClient.extract(resultItem.url))
+    );
+    const extractedCandidates: Candidate[] = searchResponse.results.map((resultItem, i) => {
+      const extractResult = extractResults[i];
       const candidateId = `cand-${Math.random().toString(36).substring(2, 8)}-${i + 1}`;
-      
-      let score = resultItem.score || (0.95 - (i * 0.05));
+      let score = resultItem.score || 0.95 - i * 0.05;
       if (score < 0.6) score = 0.65;
 
-      extractedCandidates.push({
+      return {
         id: candidateId,
         title: resultItem.title,
         source_name: this.formatSourceName(resultItem.source || resultItem.url),
         source_url: resultItem.url,
         thumbnail_url: resultItem.thumbnail || this.getPlaceholderThumbnail(shotQuery, i),
         preview_video_url: resultItem.preview_video_url || this.getVideoPreviewUrl(i),
-        price: extractResult.price || '$0.00 (Public Domain)',
+        price: extractResult.price || (extractResult.pd_claim === 'verified' ? '$0.00 (Public Domain)' : 'Check Source'),
         price_numeric: extractResult.price_numeric !== undefined ? extractResult.price_numeric : 0,
-        license_scope: extractResult.license_scope || 'Public Domain Mark 1.0 (Free Unrestricted Use)',
+        license_scope: extractResult.license_scope || 'Verification Required',
         resolution: extractResult.resolution || '1080p HD',
-        color_profile: resultItem.color_profile || extractResult.color_profile || 'Monochrome (B&W)',
+        color_profile: resultItem.color_profile || extractResult.color_profile || 'Archival',
         era: resultItem.era || extractResult.era || 'Archival',
         duration: extractResult.duration || '02:15',
         timecode_in: extractResult.timecode_in || '00:00:15:00',
         timecode_out: extractResult.timecode_out || '00:01:00:00',
-        pd_claim: extractResult.pd_claim || 'verified',
+        pd_claim: extractResult.pd_claim || 'unverified',
         relevance_score: parseFloat(score.toFixed(2)),
         notes: resultItem.excerpt || extractResult.notes || 'Archival motion picture scan preserved in national repository.',
-        clearance_details: {
+        clearance_details: extractResult.clearance_details || {
           provenance: `Archival repository: ${this.formatSourceName(resultItem.source || resultItem.url)}`,
-          copyright_status: extractResult.pd_claim === 'verified' ? 'Statutory Public Domain' : 'Commercial Rights Managed',
-          eo_risk_rating: extractResult.pd_claim === 'verified' ? 'LOW (Statutory Public Domain)' : (extractResult.pd_claim === 'unverified' ? 'HIGH RISK' : 'LOW (Commercial Clearance)'),
-          commercial_readiness: extractResult.pd_claim === 'verified' ? '100% Cleared for Worldwide Theatrical & Streaming' : 'Commercial License Required'
+          copyright_status: extractResult.pd_claim === 'verified' ? 'Statutory Public Domain' : 'Commercial / Unverified Rights',
+          eo_risk_rating: extractResult.pd_claim === 'verified' ? 'LOW (Statutory Public Domain)' : 'HIGH (Clearance Required)',
+          commercial_readiness: extractResult.pd_claim === 'verified' ? 'Cleared for Worldwide Theatrical & Streaming' : 'Commercial License Required'
         },
         monitored: false
-      });
-    }
+      };
+    });
     const extractLatency = Date.now() - t2;
 
     steps.push({
@@ -213,39 +216,54 @@ export class GeminiAgentClient {
     const t4 = Date.now();
     let finalCandidates = extractedCandidates;
 
-    // Apply any explicit client filters if supplied with safety fallback
+    // Apply explicit client filters without silent unfiltered fallback
     if (filters) {
       let filtered = finalCandidates;
       if (filters.era && filters.era !== 'all') {
         const filterEraLower = filters.era.toLowerCase();
-        filtered = filtered.filter(c => {
+        filtered = filtered.filter((c) => {
           if (!c.era) return true;
           const eraLower = c.era.toLowerCase();
-          return eraLower.includes(filterEraLower) || 
-                 filterEraLower.includes(eraLower) ||
-                 (filterEraLower.includes('1960') && eraLower.includes('1960')) ||
-                 (filterEraLower.includes('1950') && eraLower.includes('1950')) ||
-                 (filterEraLower.includes('1930') && eraLower.includes('1930')) ||
-                 (filterEraLower.includes('1980') && eraLower.includes('1980'));
+          return (
+            eraLower.includes(filterEraLower) ||
+            filterEraLower.includes(eraLower) ||
+            (filterEraLower.includes('1960') && eraLower.includes('1960')) ||
+            (filterEraLower.includes('1950') && eraLower.includes('1950')) ||
+            (filterEraLower.includes('1930') && eraLower.includes('1930')) ||
+            (filterEraLower.includes('1980') && eraLower.includes('1980'))
+          );
         });
       }
       if (filters.rights && filters.rights !== 'all') {
-        if (filters.rights === 'verified_pd' || filters.rights === 'public_domain') filtered = filtered.filter(c => c.pd_claim === 'verified');
-        if (filters.rights === 'commercial') filtered = filtered.filter(c => c.pd_claim === 'not_claimed');
+        if (filters.rights === 'verified_pd' || filters.rights === 'public_domain') {
+          filtered = filtered.filter((c) => c.pd_claim === 'verified');
+        }
+        if (filters.rights === 'commercial') {
+          filtered = filtered.filter((c) => c.pd_claim === 'not_claimed');
+        }
       }
       if (filters.color && filters.color !== 'all') {
         const filterColorLower = filters.color.toLowerCase();
-        filtered = filtered.filter(c => {
+        filtered = filtered.filter((c) => {
           if (!c.color_profile) return true;
           const colorLower = c.color_profile.toLowerCase();
-          return colorLower.includes(filterColorLower) ||
-                 ((filterColorLower === 'bw' || filterColorLower.includes('monochrome')) && (colorLower.includes('b&w') || colorLower.includes('monochrome') || colorLower === 'bw')) ||
-                 ((filterColorLower === 'color' || filterColorLower.includes('technicolor')) && (colorLower.includes('color') || colorLower.includes('technicolor')));
+          return (
+            colorLower.includes(filterColorLower) ||
+            ((filterColorLower === 'bw' || filterColorLower.includes('monochrome')) &&
+              (colorLower.includes('b&w') || colorLower.includes('monochrome') || colorLower === 'bw')) ||
+            ((filterColorLower === 'color' || filterColorLower.includes('technicolor')) &&
+              (colorLower.includes('color') || colorLower.includes('technicolor')))
+          );
         });
       }
-      if (filtered.length > 0) {
-        finalCandidates = filtered;
+      if (typeof filters.maxPrice === 'number' && !Number.isNaN(filters.maxPrice)) {
+        filtered = filtered.filter((c) => (c.price_numeric ?? 0) <= filters.maxPrice!);
       }
+      if (filters.resolution && filters.resolution !== 'all') {
+        const resLower = filters.resolution.toLowerCase();
+        filtered = filtered.filter((c) => (c.resolution || '').toLowerCase().includes(resLower));
+      }
+      finalCandidates = filtered;
     }
 
     finalCandidates.sort((a, b) => {
@@ -412,49 +430,44 @@ export class GeminiAgentClient {
       });
     }
 
-    const scenes: ScriptScene[] = [];
+    // Process scenes concurrently
     let cumulativeSeconds = 0;
-
-    // Process each scene and source archival candidates
-    for (let i = 0; i < Math.min(rawScenes.length, 6); i++) {
-      const raw = rawScenes[i];
-      const durationSec = 15 + (i % 3) * 10; // 15s to 35s per shot
+    const limitedScenes = rawScenes.slice(0, 6);
+    const sceneMeta = limitedScenes.map((raw, i) => {
+      const durationSec = 15 + (i % 3) * 10;
       const tcStart = this.formatTimecode(cumulativeSeconds);
       cumulativeSeconds += durationSec;
       const tcEnd = this.formatTimecode(cumulativeSeconds);
-
-      // Extract era & visual cue
       const eraMatch = raw.text.match(/\b(19\d{2}s?|20\d{2}s?|century|vintage|depression|apollo)\b/i);
       const era = eraMatch ? eraMatch[0] : (raw.heading.match(/\b(19\d{2}s?)\b/i)?.[0] || 'Historical');
-
-      // Visual query for this scene
       const visualPrompt = `${raw.heading} ${raw.text}`.trim().slice(0, 100);
+      return { raw, i, durationSec, tcStart, tcEnd, era, visualPrompt };
+    });
 
-      // Concurrently source archival clips for this scene
-      let matchedCandidates: Candidate[] = [];
-      try {
-        const searchRes = await this.orchestrateShotSearch(visualPrompt, { era });
-        matchedCandidates = searchRes.candidates.slice(0, 3).map((c, cIdx) => ({
-          ...c,
-          id: `scene_${i + 1}_cand_${cIdx + 1}_${c.id || Math.random().toString(36).substring(2, 7)}`
-        }));
-      } catch {
-        matchedCandidates = [];
-      }
+    const sceneSearches = await Promise.all(
+      sceneMeta.map((m) =>
+        this.orchestrateShotSearch(m.visualPrompt, { era: m.era }).catch(() => ({ candidates: [] as Candidate[] }))
+      )
+    );
 
-      scenes.push({
-        scene_number: i + 1,
-        scene_title: raw.heading.replace(/^(scene\s+\d+[:\s]*|int\.\s*|ext\.\s*)/i, '').trim() || `Scene ${i + 1}`,
-        heading: raw.heading,
-        narration: raw.text,
-        visual_prompt: visualPrompt,
-        era,
-        duration_seconds: durationSec,
-        timecode_start: tcStart,
-        timecode_end: tcEnd,
+    const scenes: ScriptScene[] = sceneMeta.map((m, idx) => {
+      const matchedCandidates = (sceneSearches[idx]?.candidates || []).slice(0, 3).map((c, cIdx) => ({
+        ...c,
+        id: `scene_${m.i + 1}_cand_${cIdx + 1}_${c.id || Math.random().toString(36).substring(2, 7)}`
+      }));
+      return {
+        scene_number: m.i + 1,
+        scene_title: m.raw.heading.replace(/^(scene\s+\d+[:\s]*|int\.\s*|ext\.\s*)/i, '').trim() || `Scene ${m.i + 1}`,
+        heading: m.raw.heading,
+        narration: m.raw.text,
+        visual_prompt: m.visualPrompt,
+        era: m.era,
+        duration_seconds: m.durationSec,
+        timecode_start: m.tcStart,
+        timecode_end: m.tcEnd,
         candidates: matchedCandidates
-      });
-    }
+      };
+    });
 
     const titleMatch = clean.match(/^(?:title|film|documentary):\s*([^\n]+)/i);
     const scriptTitle = titleMatch ? titleMatch[1].trim() : 'Assembled Archival Documentary Sequence';
@@ -507,15 +520,17 @@ export class GeminiAgentClient {
 
     if (this.apiKey && this.apiKey.length > 5) {
       try {
-        const cleanBase64 = imageBase64.replace(/^data:image\/\w+;base64,/, '');
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${this.apiKey}`, {
+        const mimeMatch = imageBase64.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,/);
+        const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+        const cleanBase64 = imageBase64.replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${this.apiKey}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [{
               parts: [
                 { text: 'Analyze this reference film frame for an archival documentary editor. Return JSON with keys: suggested_era, color_tone, film_stock, composition, search_query.' },
-                { inline_data: { mime_type: 'image/jpeg', data: cleanBase64 } }
+                { inline_data: { mime_type: mimeType, data: cleanBase64 } }
               ]
             }]
           })

@@ -11,7 +11,7 @@ const router = Router();
  */
 router.post('/', async (req: Request, res: Response) => {
   try {
-    const { shot_query, filters } = req.body;
+    const { shot_query, filters, mode } = req.body;
 
     if (!shot_query || typeof shot_query !== 'string' || shot_query.trim().length === 0) {
       return res.status(400).json({
@@ -20,11 +20,13 @@ router.post('/', async (req: Request, res: Response) => {
     }
 
     const cleanQuery = shot_query.trim().substring(0, 500);
+    const searchMode: 'fast' | 'turbo' | 'deep' =
+      mode === 'turbo' || mode === 'deep' ? mode : 'fast';
 
-    console.log(`[API /api/search-footage] Received shot search query: "${cleanQuery}"`, filters);
+    console.log(`[API /api/search-footage] Received shot search query: "${cleanQuery}" (mode=${searchMode})`, filters);
 
     // Execute multi-step agent orchestration pipeline
-    const result = await geminiAgentClient.orchestrateShotSearch(cleanQuery, filters as SearchFilters);
+    const result = await geminiAgentClient.orchestrateShotSearch(cleanQuery, filters as SearchFilters, searchMode);
 
     return res.status(200).json({
       success: true,

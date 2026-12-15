@@ -5,9 +5,11 @@
   "description": "CineVault Studio — Archival & Stock Footage AI Sourcing Agent on Gemini Enterprise + Parallel",
   "scripts": {
     "dev": "next dev -p 3000",
+    "prebuild": "node scripts/sync-premiere-panel.js",
     "build": "next build",
     "start": "next start -p 4000",
     "lint": "next lint",
+    "typecheck": "tsc --noEmit",
     "server:build": "cd server && npm run build",
     "server:start": "cd server && npm start"
   },

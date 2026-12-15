@@ -1,5 +1,6 @@
 import fetch from 'node-fetch';
 import { INSTITUTIONAL_VAULTS, searchCuratedLibrary } from './library-catalog';
+import { isPublicDomainHost } from './utils/security';
 
 export interface ParallelSearchResultItem {
   title: string;
@@ -117,8 +118,11 @@ export class ParallelClient {
       while (attempts < maxAttempts) {
         attempts++;
         try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 6000);
           const response = await fetch(`${PARALLEL_BASE_URL}/search`, {
             method: 'POST',
+            signal: controller.signal,
             headers: {
               'x-api-key': effectiveKey,
               'Content-Type': 'application/json',
@@ -131,6 +135,7 @@ export class ParallelClient {
               max_results: 10,
             }),
           });
+          clearTimeout(timer);
 
           if (response.ok) {
             const json = await response.json() as any;
@@ -149,13 +154,15 @@ export class ParallelClient {
             });
 
             if (formattedResults.length > 0) {
-              return {
+              const livePayload: ParallelSearchResponse = {
                 results: formattedResults,
                 query_breakdown: finalQueries,
                 total_results: formattedResults.length,
                 provider: 'parallel_live',
                 raw: json,
               };
+              this.searchCache.set(cacheKey, { ts: Date.now(), data: livePayload });
+              return livePayload;
             }
           }
         } catch (err) {
@@ -767,24 +774,25 @@ export class ParallelClient {
         provider: 'parallel_fallback',
       };
     } else {
-      const assessment = this.evaluatePublicDomainClaim(url, 'public domain archival film');
+      const assessment = this.evaluatePublicDomainClaim(url, 'external repository asset');
+      const isVerified = assessment.pd_claim === 'verified';
       return {
         url,
-        title: 'Historical Motion Picture Archive Master',
-        price: '$0.00 (Public Domain)',
-        price_numeric: 0,
-        license_scope: 'Public Domain (Free Cultural Work)',
-        pd_claim: 'verified',
+        title: isVerified ? 'Institutional Archive Motion Picture' : `External Repository Asset (${domain})`,
+        price: isVerified ? '$0.00 (Public Domain)' : 'Commercial License Required',
+        price_numeric: isVerified ? 0 : null,
+        license_scope: isVerified ? 'Public Domain / Open Institutional Access' : 'Rights Managed / Commercial License Required',
+        pd_claim: assessment.pd_claim,
         resolution: '1080p HD (Archival Telecine)',
-        color_profile: 'Monochrome (B&W)',
+        color_profile: 'Archival',
         era: 'Historical',
         duration: '02:30',
-        notes: 'Statutory public domain archival material preserved by institutional libraries.',
+        notes: assessment.notes,
         clearance_details: {
-          provenance: `Historical Repository (${domain})`,
-          copyright_status: 'Public Domain Mark 1.0',
-          eo_risk_rating: 'LOW (Statutory Public Domain)',
-          commercial_readiness: '100% Cleared for Worldwide Theatrical & Streaming'
+          provenance: `Repository (${domain})`,
+          copyright_status: isVerified ? 'Statutory Public Domain' : 'Commercial / Unverified Rights',
+          eo_risk_rating: isVerified ? 'LOW (Statutory Public Domain)' : 'HIGH (Clearance Required)',
+          commercial_readiness: isVerified ? 'Cleared for Worldwide Theatrical & Streaming' : 'Commercial License Required Prior to Distribution'
         },
         extracted_at: new Date().toISOString(),
         provider: 'parallel_fallback',
@@ -813,23 +821,15 @@ export class ParallelClient {
 
   private evaluatePublicDomainClaim(url: string, rawText: string): { pd_claim: 'verified' | 'unverified' | 'not_claimed'; notes: string } {
     const domain = this.extractDomain(url).toLowerCase();
-    const verifiedDomains = [
-      'archive.org', 'loc.gov', 'catalog.archives.gov', 'archives.gov', 'nasa.gov',
-      'images.nasa.gov', 'commons.wikimedia.org', 'bfi.org.uk', 'ina.fr', 'ucla.edu',
-      'europeanfilmgateway.eu', 'si.edu', 'iwm.org.uk', 'nfb.ca', 'nfsa.gov.au',
-      'filmarkivet.se', 'nlm.nih.gov', 'dfi.dk'
-    ];
-    const isVerified = verifiedDomains.some(vd => domain.includes(vd));
-
-    if (isVerified) {
+    if (isPublicDomainHost(url)) {
       return {
         pd_claim: 'verified',
-        notes: `Verified institutional repository (${domain}). Historical records confirmed public domain under statutory 17 U.S.C. § 105 or Crown/European public heritage registries.`
+        notes: `Verified institutional repository (${domain}). Historical records confirmed public domain under statutory 17 U.S.C. § 105 or open public heritage registries.`
       };
     }
     return {
       pd_claim: 'not_claimed',
-      notes: `Commercial asset from ${domain}.`
+      notes: `Commercial or unverified external asset from ${domain}. Independent rights clearance required.`
     };
   }
 

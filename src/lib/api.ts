@@ -15,7 +15,7 @@ function normalizeCandidate(c: any): ArchivalCandidate {
     source_url: c.source_url || c.archive_url || '',
     duration_formatted: c.duration_formatted || c.duration || '00:00:30:00',
     resolution: c.resolution || '1080p Telecine',
-    price: c.price || '$0.00 (Public Domain)',
+    price: c.price || (c.pd_claim === 'verified' ? '$0.00 (Public Domain)' : 'Check Source'),
     thumbnail_url: c.thumbnail_url || 'https://archive.org/services/img/Doctorin1946'
   };
 }
@@ -23,88 +23,80 @@ function normalizeCandidate(c: any): ArchivalCandidate {
 export async function searchArchivalFootage(
   query: string,
   filters: any = {},
-  mode: string = 'fast'
-): Promise<{ candidates: ArchivalCandidate[]; execution_time_ms: number; trace?: AgentExecutionTrace; decomposed_queries?: string[] }> {
-  try {
-    const res = await fetch('/api/search-footage', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ shot_query: query, filters, mode })
-    });
-    if (!res.ok) throw new Error('Search failed');
-    const data = await res.json();
-    if (typeof window !== 'undefined' && data.trace) {
-      window.dispatchEvent(new CustomEvent('cinevault:trace', { detail: data.trace }));
-    }
-    return {
-      candidates: (data.candidates || SAMPLE_CANDIDATES).map(normalizeCandidate),
-      execution_time_ms: data.execution_time_ms || 820,
-      trace: data.trace,
-      decomposed_queries: data.decomposed_queries
-    };
-  } catch (err) {
-    console.warn('[API] Offline fallback search:', err);
+  mode: string = 'fast',
+  demoMode: boolean = false
+): Promise<{
+  candidates: ArchivalCandidate[];
+  execution_time_ms: number;
+  trace?: AgentExecutionTrace;
+  decomposed_queries?: string[];
+  is_demo?: boolean;
+}> {
+  if (demoMode) {
     const qLower = query.toLowerCase();
-    const filtered = SAMPLE_CANDIDATES.filter(c =>
-      c.title.toLowerCase().includes(qLower) ||
-      c.source_name.toLowerCase().includes(qLower) ||
-      (c.notes && c.notes.toLowerCase().includes(qLower))
+    const filtered = SAMPLE_CANDIDATES.filter(
+      (c) =>
+        c.title.toLowerCase().includes(qLower) ||
+        c.source_name.toLowerCase().includes(qLower) ||
+        (c.notes && c.notes.toLowerCase().includes(qLower))
     );
     return {
       candidates: (filtered.length > 0 ? filtered : SAMPLE_CANDIDATES).map(normalizeCandidate),
-      execution_time_ms: 790
+      execution_time_ms: 420,
+      is_demo: true
     };
   }
+
+  const res = await fetch('/api/search-footage', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ shot_query: query, filters, mode })
+  });
+  if (!res.ok) {
+    const errBody = await res.json().catch(() => ({}));
+    throw new Error(errBody.message || errBody.error || `Search failed (${res.status})`);
+  }
+  const data = await res.json();
+  if (typeof window !== 'undefined' && data.trace) {
+    window.dispatchEvent(new CustomEvent('cinevault:trace', { detail: data.trace }));
+  }
+  return {
+    candidates: (data.candidates || []).map(normalizeCandidate),
+    execution_time_ms: data.execution_time_ms || 820,
+    trace: data.trace,
+    decomposed_queries: data.decomposed_queries
+  };
 }
 
 export async function generateScriptTimeline(screenplay: string): Promise<ScriptTimelineResult> {
-  try {
-    const res = await fetch('/api/script-to-timeline', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ script_text: screenplay, screenplay_excerpt: screenplay })
-    });
-    if (!res.ok) throw new Error('Script deconstruction failed');
-    const json = await res.json();
-    const payload = json.data || json;
-    return {
-      ...payload,
-      scenes: (payload.scenes || []).map((s: any) => ({
-        ...s,
-        candidates: (s.candidates || []).map(normalizeCandidate)
-      }))
-    };
-  } catch (err) {
-    console.warn('[API] Script to timeline fallback:', err);
-    return {
-      script_title: 'Apollo 11 & Industrial Era Documentary Excerpt',
-      total_scenes: 2,
-      total_duration_seconds: 45,
-      total_duration_formatted: '00:00:45:00',
-      scenes: [
-        {
-          scene_number: 1,
-          heading: 'INT. CAPE CANAVERAL LAUNCH CONTROL - 1969 - DAWN',
-          narration: 'NASA flight controllers monitor telemetry screens as Saturn V vents LOX vapor on Pad 39A.',
-          duration_seconds: 20,
-          timecode_start: '00:00:00:00',
-          timecode_end: '00:00:20:00',
-          visual_search_query: 'Saturn V launch pad LOX vapor telemetry control room 1969',
-          candidates: [SAMPLE_CANDIDATES[0], SAMPLE_CANDIDATES[1]]
-        },
-        {
-          scene_number: 2,
-          heading: 'EXT. LUNAR SURFACE - 1969 - NIGHT',
-          narration: 'Apollo 11 Lunar Module Eagle touches down on Tranquility Base in crisp black and white 70mm archival footage.',
-          duration_seconds: 25,
-          timecode_start: '00:00:20:00',
-          timecode_end: '00:00:45:00',
-          visual_search_query: 'Apollo 11 lunar module Eagle touchdown Tranquility Base 70mm B&W',
-          candidates: [SAMPLE_CANDIDATES[0], SAMPLE_CANDIDATES[2]]
-        }
-      ]
-    };
+  const res = await fetch('/api/script-to-timeline', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ script_text: screenplay, screenplay_excerpt: screenplay })
+  });
+  if (!res.ok) {
+    const errBody = await res.json().catch(() => ({}));
+    throw new Error(errBody.message || errBody.error || `Script deconstruction failed (${res.status})`);
   }
+  const json = await res.json();
+  const payload = json.data || json;
+  return {
+    ...payload,
+    scenes: (payload.scenes || []).map((s: any) => ({
+      ...s,
+      candidates: (s.candidates || []).map(normalizeCandidate)
+    }))
+  };
+}
+
+export async function exportScriptTimeline(scenes: any[], format: 'premiere_xml' | 'edl' = 'premiere_xml'): Promise<Blob> {
+  const res = await fetch('/api/script-to-timeline/export', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ scenes, format })
+  });
+  if (!res.ok) throw new Error('Script export failed');
+  return res.blob();
 }
 
 // Projects API
@@ -175,6 +167,20 @@ export async function removeShortlistItem(id: string, projectId: string = 'defau
   if (!res.ok) throw new Error('Failed to remove clip from bin');
 }
 
+export async function undoShortlistAction(projectId: string = 'default'): Promise<ArchivalCandidate[]> {
+  const res = await fetch('/api/shortlist/undo', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ project_id: projectId })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || 'Nothing to undo');
+  }
+  const data = await res.json();
+  return (data.shortlist || []).map(normalizeCandidate);
+}
+
 // Vault Monitor API
 export async function fetchMonitors(): Promise<MonitoredClip[]> {
   const res = await fetch('/api/monitor');
@@ -216,7 +222,7 @@ export async function deleteMonitor(id: string): Promise<void> {
   if (!res.ok) throw new Error('Failed to remove monitor');
 }
 
-// Visual Reference Search & Video Intelligence
+// Visual Reference Search, Similarity & Video Intelligence
 export async function searchByImage(imageBase64: string, promptHint: string = ''): Promise<any> {
   const res = await fetch('/api/image-search', {
     method: 'POST',
@@ -228,13 +234,33 @@ export async function searchByImage(imageBase64: string, promptHint: string = ''
   return data.data;
 }
 
+export async function findSimilarShots(candidate: ArchivalCandidate): Promise<ArchivalCandidate[]> {
+  const res = await fetch('/api/image-search/similar', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      id: candidate.id,
+      title: candidate.title,
+      era: candidate.era,
+      color_profile: candidate.color_profile,
+      notes: candidate.notes
+    })
+  });
+  if (!res.ok) throw new Error('Similar shots search failed');
+  const data = await res.json();
+  return (data.candidates || []).map(normalizeCandidate);
+}
+
 export async function analyzeVideoIntelligence(candidate: ArchivalCandidate): Promise<VideoIntelligenceResult> {
   const res = await fetch('/api/video-intelligence/analyze', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       clip_id: candidate.id,
-      source_url: candidate.source_url || candidate.archive_url
+      title: candidate.title,
+      source_url: candidate.source_url || candidate.archive_url,
+      preview_video_url: candidate.preview_video_url,
+      thumbnail_url: candidate.thumbnail_url
     })
   });
   if (!res.ok) throw new Error('Video intelligence analysis failed');
@@ -265,11 +291,16 @@ export async function executeMcpTool(tool: string, args: Record<string, any> = {
   return res.json();
 }
 
-export async function runStudioCopilot(prompt: string, projectId: string = 'default'): Promise<any> {
+export async function runStudioCopilot(
+  prompt: string,
+  projectId: string = 'default',
+  history: Array<{ role: 'user' | 'model'; text: string }> = [],
+  confirmUnverified: boolean = false
+): Promise<any> {
   const res = await fetch('/api/copilot', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ prompt, project_id: projectId })
+    body: JSON.stringify({ prompt, project_id: projectId, history, confirm_unverified: confirmUnverified })
   });
   if (!res.ok) throw new Error('Copilot request failed');
   return res.json();
@@ -286,11 +317,21 @@ export async function reorderShortlist(orderedIds: string[], projectId: string =
   return (data.shortlist || []).map(normalizeCandidate);
 }
 
-export async function alignAudioToTimeline(voiceoverText: string, audioName: string = 'Narration Track'): Promise<any> {
+export async function alignAudioToTimeline(
+  voiceoverText: string,
+  audioName: string = 'Narration Track',
+  audioBase64?: string,
+  audioMimeType?: string
+): Promise<any> {
   const res = await fetch('/api/audio-to-timeline', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ voiceover_text: voiceoverText, audio_name: audioName })
+    body: JSON.stringify({
+      voiceover_text: voiceoverText,
+      audio_name: audioName,
+      audio_base64: audioBase64,
+      audio_mime_type: audioMimeType
+    })
   });
   if (!res.ok) throw new Error('Audio-to-timeline alignment failed');
   return res.json();
@@ -322,4 +363,28 @@ export async function fetchLicenses(projectId?: string): Promise<any[]> {
   if (!res.ok) return [];
   const data = await res.json();
   return data.records || [];
+}
+
+export async function signLegalCertificate(projectId: string = 'default'): Promise<any> {
+  const res = await fetch('/api/legal-certificate/sign', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ projectId })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.message || data.error || `Sign-off failed (${res.status})`);
+  }
+  return data;
+}
+
+export async function getSseTicket(): Promise<string | null> {
+  try {
+    const res = await fetch('/api/auth/sse-ticket', { method: 'POST' });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data.ticket || null;
+  } catch {
+    return null;
+  }
 }

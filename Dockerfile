@@ -20,6 +20,7 @@ COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/server/dist ./server/dist
 COPY --from=builder /app/server/data ./server/data
+COPY --from=builder /app/data ./data
 COPY --from=builder /app/premiere-panel ./premiere-panel
 COPY --from=builder /app/start.js ./start.js
 COPY --from=builder /app/next.config.js ./next.config.js

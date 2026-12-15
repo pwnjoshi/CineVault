@@ -1,15 +1,17 @@
 import { Router, Request, Response } from 'express';
-import { store, Candidate } from '../store';
+import { store } from '../store';
 import { parallelClient } from '../parallel-client';
+import { sanitizeHttpUrl } from '../utils/security';
 
 const router = Router();
 
 /**
  * GET /api/monitor
- * Returns all active Parallel Monitor clip tracking items
+ * Returns all active monitor clip tracking items for the authenticated user
  */
 router.get('/', (req: Request, res: Response) => {
-  const monitors = store.getMonitoredClips();
+  const ownerId = (req as any).user?.id || 'default';
+  const monitors = store.getMonitoredClips(ownerId);
   return res.status(200).json({
     success: true,
     count: monitors.length,
@@ -19,11 +21,12 @@ router.get('/', (req: Request, res: Response) => {
 
 /**
  * POST /api/monitor
- * Register a clip candidate with the Parallel Monitor API
+ * Register a clip candidate with the Monitor API
  */
 router.post('/', async (req: Request, res: Response) => {
   try {
-    const { candidate, watch_for = 'Price or availability change' } = req.body;
+    const ownerId = (req as any).user?.id || 'default';
+    const { candidate, watch_for = 'Price or availability change' } = req.body || {};
 
     if (!candidate || !candidate.id || !candidate.source_url) {
       return res.status(400).json({
@@ -31,15 +34,17 @@ router.post('/', async (req: Request, res: Response) => {
       });
     }
 
-    // Call Parallel Client to register monitor task
-    const parResponse = await parallelClient.monitorAdd(candidate.source_url, watch_for);
+    const safeUrl = sanitizeHttpUrl(candidate.source_url);
+    if (!safeUrl) {
+      return res.status(400).json({ error: 'Invalid source_url scheme.' });
+    }
 
-    // Save to local store
-    const item = store.addMonitoredClip(candidate, watch_for);
+    const parResponse = await parallelClient.monitorAdd(safeUrl, watch_for);
+    const item = store.addMonitoredClip({ ...candidate, source_url: safeUrl }, watch_for, ownerId);
 
     return res.status(201).json({
       success: true,
-      message: 'Clip registered with Parallel Monitor API',
+      message: 'Clip registered with Monitor API',
       monitor_item: item,
       parallel_response: parResponse
     });
@@ -54,17 +59,18 @@ router.post('/', async (req: Request, res: Response) => {
 
 /**
  * POST /api/monitor/check-updates
- * Triggers a live re-verification scan of monitored clip URLs
+ * Triggers a live HTTP HEAD re-verification scan of monitored clip URLs
  */
-router.post('/check-updates', (req: Request, res: Response) => {
+router.post('/check-updates', async (req: Request, res: Response) => {
+  const ownerId = (req as any).user?.id || 'default';
   const { monitor_id } = req.body || {};
-  const updated = store.checkUpdates(monitor_id);
+  const updated = await store.checkUpdatesLive(monitor_id, ownerId);
 
   return res.status(200).json({
     success: true,
     message: `Scanned and verified ${updated.length} monitored clip(s)`,
     updated_count: updated.length,
-    monitors: store.getMonitoredClips()
+    monitors: store.getMonitoredClips(ownerId)
   });
 });
 
@@ -73,50 +79,43 @@ router.post('/check-updates', (req: Request, res: Response) => {
  * Updates monitor price state
  */
 router.post('/simulate-alert', (req: Request, res: Response) => {
-  const { monitor_id, new_price, note } = req.body;
+  const ownerId = (req as any).user?.id || 'default';
+  const { monitor_id, new_price, note } = req.body || {};
 
   if (!monitor_id) {
-    return res.status(400).json({
-      error: 'Missing monitor_id parameter'
-    });
+    return res.status(400).json({ error: 'Missing monitor_id parameter' });
+  }
+
+  const existing = store.getMonitoredClips(ownerId).find((m) => m.id === monitor_id);
+  if (!existing) {
+    return res.status(404).json({ error: `Monitor ID ${monitor_id} not found` });
   }
 
   const updated = store.simulatePriceAlert(
     monitor_id,
     new_price || '$59.00 (Flash 25% Discount Detected)',
-    note || 'Parallel Monitor detected price drop on archive source listing.'
+    note || 'Monitor detected price change on archive source listing.'
   );
 
-  if (updated) {
-    return res.status(200).json({
-      success: true,
-      message: 'Simulated Parallel Monitor alert processed',
-      monitor_item: updated
-    });
-  } else {
-    return res.status(404).json({
-      error: `Monitor ID ${monitor_id} not found`
-    });
-  }
+  return res.status(200).json({
+    success: true,
+    message: 'Monitor alert processed',
+    monitor_item: updated
+  });
 });
 
 /**
  * DELETE /api/monitor/:id
+ * Deletes a monitored clip entry
  */
 router.delete('/:id', (req: Request, res: Response) => {
+  const ownerId = (req as any).user?.id || 'default';
   const { id } = req.params;
-  const deleted = store.deleteMonitoredClip(id);
-
-  if (deleted) {
-    return res.status(200).json({
-      success: true,
-      message: `Monitor ${id} removed`
-    });
-  } else {
-    return res.status(404).json({
-      error: `Monitor ${id} not found`
-    });
+  const deleted = store.deleteMonitoredClip(id, ownerId);
+  if (!deleted) {
+    return res.status(404).json({ error: `Monitor ID ${id} not found` });
   }
+  return res.status(200).json({ success: true, deleted_id: id });
 });
 
 export default router;

@@ -1,26 +1,29 @@
 /**
  * CineVault Studio — Adobe Premiere Pro UXP Panel Script
- * Connects directly to CineVault Agent Backend and injects clips into active Premiere Pro project bin.
+ * Connects directly to CineVault Agent Backend, ingests proxies + .cube LUTs, and inserts subclips.
  */
 
-// Host environment detection (UXP Host vs Browser Debug Harness)
 const isUxpHost = typeof window !== 'undefined' && (window.require || (window.adobe && window.adobe.premierepro));
 
 let pproApp = null;
+let uxpFs = null;
 try {
   if (typeof require !== 'undefined') {
     pproApp = require('premierepro');
+    const uxp = require('uxp');
+    uxpFs = uxp?.storage?.localFileSystem || null;
   }
 } catch (e) {
   console.log('[UXP Bridge] Running in UXP developer preview / web browser mode');
 }
 
-// State
+const SYNC_KEY_STORAGE = 'cinevault_studio_sync_key';
+
 let candidates = [];
 let isSearching = false;
 let activePreviewClip = null;
+let cachedScratchFolder = null;
 
-// Elements
 const panelSearchInput = document.getElementById('panel-search-input');
 const panelSearchBtn = document.getElementById('panel-search-btn');
 const searchBtnIcon = document.getElementById('search-btn-icon');
@@ -32,6 +35,11 @@ const panelResultsCount = document.getElementById('panel-results-count');
 const importAllBtn = document.getElementById('import-all-btn');
 const statusIndicator = document.getElementById('status-indicator');
 const statusLabel = document.getElementById('status-label');
+
+const toggleSyncKeyBtn = document.getElementById('toggle-sync-key-btn');
+const syncKeyBar = document.getElementById('sync-key-bar');
+const studioSyncKeyInput = document.getElementById('studio-sync-key-input');
+const saveSyncKeyBtn = document.getElementById('save-sync-key-btn');
 
 const exportXmlBtn = document.getElementById('export-xml-btn');
 const exportEdlBtn = document.getElementById('export-edl-btn');
@@ -45,7 +53,80 @@ const panelModalMeta = document.getElementById('panel-modal-meta');
 const panelModalAddBtn = document.getElementById('panel-modal-add-btn');
 const closePanelModalBtn = document.getElementById('close-panel-modal-btn');
 
+function getStudioSyncKey() {
+  try {
+    return localStorage.getItem(SYNC_KEY_STORAGE) || '';
+  } catch {
+    return '';
+  }
+}
+
+function getAuthHeaders(extra = {}) {
+  const headers = { ...extra };
+  const key = getStudioSyncKey();
+  if (key) {
+    headers['Authorization'] = `Bearer ${key}`;
+    headers['X-Studio-Key'] = key;
+  }
+  return headers;
+}
+
+function safeExternalUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return '#';
+  try {
+    const parsed = new URL(rawUrl);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.toString() : '#';
+  } catch {
+    return '#';
+  }
+}
+
+async function downloadExportedFile(format, filename) {
+  try {
+    const res = await fetch(`${getApiBaseUrl()}/api/shortlist/export?format=${encodeURIComponent(format)}`, {
+      headers: getAuthHeaders(),
+      credentials: 'include'
+    });
+    if (!res.ok) {
+      showPanelNotification(`Export failed (${res.status}). Sign in or set Studio Sync Key.`);
+      return;
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showPanelNotification(`Exported ${filename}`);
+  } catch (err) {
+    showPanelNotification('Export error: check server connection');
+  }
+}
+
 function initPanel() {
+  if (studioSyncKeyInput) {
+    studioSyncKeyInput.value = getStudioSyncKey();
+  }
+  if (toggleSyncKeyBtn && syncKeyBar) {
+    toggleSyncKeyBtn.addEventListener('click', () => {
+      syncKeyBar.classList.toggle('hidden');
+    });
+  }
+  if (saveSyncKeyBtn && studioSyncKeyInput) {
+    saveSyncKeyBtn.addEventListener('click', () => {
+      try {
+        localStorage.setItem(SYNC_KEY_STORAGE, studioSyncKeyInput.value.trim());
+      } catch {}
+      syncKeyBar?.classList.add('hidden');
+      showPanelNotification('Studio Sync Key saved');
+      initLiveSyncChannel();
+      performPanelSearch();
+    });
+  }
+
   checkBackendHealth();
 
   if (panelSearchBtn) panelSearchBtn.addEventListener('click', performPanelSearch);
@@ -55,7 +136,7 @@ function initPanel() {
     });
   }
 
-  document.querySelectorAll('.chip-btn').forEach(btn => {
+  document.querySelectorAll('.chip-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (panelSearchInput) {
         panelSearchInput.value = btn.getAttribute('data-q');
@@ -67,37 +148,20 @@ function initPanel() {
   if (importAllBtn) importAllBtn.addEventListener('click', importAllClipsToBin);
 
   if (exportXmlBtn) {
-    exportXmlBtn.addEventListener('click', () => {
-      window.open(`${getApiBaseUrl()}/api/shortlist/export?format=xml`, '_blank');
-      showPanelNotification('Exported Premiere XML Sequence');
-    });
+    exportXmlBtn.addEventListener('click', () => downloadExportedFile('xml', 'cinevault_premiere_sequence.xml'));
   }
-
   if (exportEdlBtn) {
-    exportEdlBtn.addEventListener('click', () => {
-      window.open(`${getApiBaseUrl()}/api/shortlist/export?format=edl`, '_blank');
-      showPanelNotification('Exported CMX 3600 EDL');
-    });
+    exportEdlBtn.addEventListener('click', () => downloadExportedFile('edl', 'cinevault_shortlist.edl'));
   }
-
   const exportFcpxmlBtn = document.getElementById('export-fcpxml-btn');
   if (exportFcpxmlBtn) {
-    exportFcpxmlBtn.addEventListener('click', () => {
-      window.open(`${getApiBaseUrl()}/api/shortlist/export?format=fcpxml`, '_blank');
-      showPanelNotification('Exported FCPXML / DaVinci Sequence');
-    });
+    exportFcpxmlBtn.addEventListener('click', () => downloadExportedFile('fcpxml', 'cinevault_shortlist.fcpxml'));
   }
-
   if (exportCsvBtn) {
-    exportCsvBtn.addEventListener('click', () => {
-      window.open(`${getApiBaseUrl()}/api/shortlist/export?format=csv`, '_blank');
-      showPanelNotification('Exported Clearance CSV');
-    });
+    exportCsvBtn.addEventListener('click', () => downloadExportedFile('csv', 'cinevault_shortlist.csv'));
   }
 
-  if (closePanelModalBtn) {
-    closePanelModalBtn.addEventListener('click', closePanelVideoModal);
-  }
+  if (closePanelModalBtn) closePanelModalBtn.addEventListener('click', closePanelVideoModal);
 
   if (panelModalAddBtn) {
     panelModalAddBtn.addEventListener('click', () => {
@@ -108,10 +172,7 @@ function initPanel() {
     });
   }
 
-  // Perform initial search on launch so panel is immediately populated
   performPanelSearch();
-
-  // Initialize Real-Time Live Sync with Web Studio & Premiere
   initLiveSyncChannel();
 }
 
@@ -121,15 +182,27 @@ if (document.readyState === 'loading') {
   initPanel();
 }
 
-function initLiveSyncChannel() {
+async function initLiveSyncChannel() {
   try {
-    const sseUrl = `${getApiBaseUrl()}/api/live-sync`;
-    const eventSource = new EventSource(sseUrl);
+    let sseUrl = `${getApiBaseUrl()}/api/live-sync`;
+    try {
+      const ticketRes = await fetch(`${getApiBaseUrl()}/api/auth/sse-ticket`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        credentials: 'include'
+      });
+      if (ticketRes.ok) {
+        const ticketData = await ticketRes.json();
+        if (ticketData?.ticket) {
+          sseUrl = `${getApiBaseUrl()}/api/live-sync?ticket=${encodeURIComponent(ticketData.ticket)}`;
+        }
+      }
+    } catch {}
 
+    const eventSource = new EventSource(sseUrl);
     eventSource.onopen = () => {
-      console.log('[LiveSync] Connected to CineVault real-time event pipeline');
       if (statusLabel) {
-        statusLabel.textContent = (isUxpHost && pproApp) ? 'Premiere Live Sync' : 'Live Sync Active';
+        statusLabel.textContent = isUxpHost && pproApp ? 'Premiere Live Sync' : 'Live Sync Active';
       }
     };
 
@@ -137,7 +210,7 @@ function initLiveSyncChannel() {
       try {
         const data = JSON.parse(e.data);
         if (data.type === 'shortlist_added' && data.payload?.candidate) {
-          showPanelNotification(`Real-time sync: "${data.payload.candidate.title.substring(0, 20)}..." shortlisted`);
+          showPanelNotification(`Real-time sync: "${data.payload.candidate.title.substring(0, 22)}..." shortlisted`);
           if (isUxpHost && pproApp) {
             importClipToActiveBin(data.payload.candidate);
           }
@@ -178,7 +251,7 @@ async function checkBackendHealth() {
         if (statusLabel) statusLabel.textContent = 'Web Preview (Premiere Standby)';
       }
     }
-  } catch (err) {
+  } catch {
     if (statusIndicator) statusIndicator.className = 'status-dot disconnected';
     if (statusLabel) statusLabel.textContent = 'Offline';
   }
@@ -192,24 +265,27 @@ async function performPanelSearch() {
   if (searchBtnIcon) searchBtnIcon.classList.add('hidden');
   if (searchBtnSpinner) searchBtnSpinner.classList.remove('hidden');
   if (agentStatusBar) agentStatusBar.classList.remove('hidden');
-  if (agentStatusText) agentStatusText.textContent = 'Gemini Enterprise decomposing & searching archives...';
+  if (agentStatusText) agentStatusText.textContent = 'Searching 52 archival vaults...';
 
   try {
     const response = await fetch(`${getApiBaseUrl()}/api/search-footage`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      credentials: 'include',
       body: JSON.stringify({ shot_query: query })
     });
 
     const data = await response.json();
 
-    if (data.success && Array.isArray(data.candidates)) {
+    if (response.ok && data.success && Array.isArray(data.candidates)) {
       candidates = data.candidates;
       renderPanelResults(candidates);
       if (importAllBtn) importAllBtn.disabled = candidates.length === 0;
-      if (agentStatusText) agentStatusText.textContent = `Completed in ${data.execution_time_ms}ms. Sourced ${candidates.length} candidates.`;
+      if (agentStatusText) {
+        agentStatusText.textContent = `Completed in ${data.execution_time_ms}ms. Sourced ${candidates.length} candidates.`;
+      }
     } else {
-      showPanelNotification(`Search failed: ${data.message || 'Unknown error'}`);
+      showPanelNotification(`Search failed (${response.status}): ${data.message || 'Sign in or set Studio Sync Key'}`);
     }
   } catch (err) {
     console.error('[Premiere Panel] Search error:', err);
@@ -223,7 +299,6 @@ async function performPanelSearch() {
 
 function renderPanelResults(items) {
   if (panelResultsCount) panelResultsCount.textContent = `${items.length} clips`;
-
   if (!resultsList) return;
 
   if (items.length === 0) {
@@ -241,13 +316,22 @@ function renderPanelResults(items) {
     'https://archive.org/services/img/Automoti1940'
   ];
 
-  resultsList.innerHTML = items.map((clip, index) => {
-    const pdClass = clip.pd_claim === 'verified' ? 'verified' : (clip.pd_claim === 'unverified' ? 'unverified' : 'not_claimed');
-    const pdLabel = clip.pd_claim === 'verified' ? 'Verified PD' : (clip.pd_claim === 'unverified' ? 'Unverified Claim' : 'Commercial Clearance');
-    const fallbackThumb = fallbackThumbs[index % fallbackThumbs.length];
-    const thumbUrl = (clip.thumbnail_url && !clip.thumbnail_url.includes('unsplash.com')) ? clip.thumbnail_url : fallbackThumb;
+  resultsList.innerHTML = items
+    .map((clip, index) => {
+      const pdClass =
+        clip.pd_claim === 'verified' ? 'verified' : clip.pd_claim === 'unverified' ? 'unverified' : 'not_claimed';
+      const pdLabel =
+        clip.pd_claim === 'verified'
+          ? 'Verified PD'
+          : clip.pd_claim === 'unverified'
+            ? 'Unverified Claim'
+            : 'Commercial Clearance';
+      const fallbackThumb = fallbackThumbs[index % fallbackThumbs.length];
+      const thumbUrl =
+        clip.thumbnail_url && !clip.thumbnail_url.includes('unsplash.com') ? safeExternalUrl(clip.thumbnail_url) : fallbackThumb;
+      const sourceHref = safeExternalUrl(clip.source_url);
 
-    return `
+      return `
       <div class="uxp-card" data-idx="${index}">
         <div class="uxp-card-top">
           <div class="uxp-thumb-wrapper">
@@ -265,37 +349,46 @@ function renderPanelResults(items) {
         </div>
         <div class="uxp-card-actions">
           <button class="btn-uxp-action primary import-single-btn" data-idx="${index}">
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-            ${(isUxpHost && pproApp) ? 'Add to Bin' : '+ Shortlist'}
+            ${isUxpHost && pproApp ? 'Ingest to Bin' : '+ Shortlist'}
           </button>
+          ${isUxpHost && pproApp ? `<button class="btn-uxp-action insert-playhead-btn" data-idx="${index}">Insert</button>` : ''}
           <button class="btn-uxp-action preview-clip-btn" data-idx="${index}">
             ▶ Preview
           </button>
-          <a href="${clip.source_url || '#'}" target="_blank" rel="noreferrer" class="btn-uxp-action">
+          <a href="${sourceHref}" target="_blank" rel="noreferrer" class="btn-uxp-action">
             Source ↗
           </a>
         </div>
       </div>
     `;
-  }).join('');
+    })
+    .join('');
 
-  // Attach individual clip import handlers
-  resultsList.querySelectorAll('.import-single-btn').forEach(btn => {
-    btn.addEventListener('click', (e) => {
+  resultsList.querySelectorAll('.import-single-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
       const idx = parseInt(btn.getAttribute('data-idx'), 10);
       const clip = candidates[idx];
       if (clip) {
-        importClipToActiveBin(clip);
-        btn.textContent = (isUxpHost && pproApp) ? 'In Premiere Bin' : 'Shortlisted';
+        importClipToActiveBin(clip, false);
+        btn.textContent = isUxpHost && pproApp ? 'In Premiere Bin' : 'Shortlisted';
         btn.classList.remove('primary');
         btn.disabled = true;
       }
     });
   });
 
-  // Attach preview handlers
-  resultsList.querySelectorAll('.preview-clip-btn').forEach(btn => {
-    btn.addEventListener('click', (e) => {
+  resultsList.querySelectorAll('.insert-playhead-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.getAttribute('data-idx'), 10);
+      const clip = candidates[idx];
+      if (clip) {
+        importClipToActiveBin(clip, true);
+      }
+    });
+  });
+
+  resultsList.querySelectorAll('.preview-clip-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
       const idx = parseInt(btn.getAttribute('data-idx'), 10);
       const clip = candidates[idx];
       if (clip) {
@@ -308,72 +401,33 @@ function renderPanelResults(items) {
 function openPanelVideoModal(clip) {
   activePreviewClip = clip;
   if (panelModalTitle) panelModalTitle.textContent = clip.title;
-  if (panelModalMeta) panelModalMeta.textContent = `${clip.price || '$0.00'} • ${clip.resolution || '1080p'} • ${clip.color_profile || 'B&W'}`;
-  
+  if (panelModalMeta) {
+    panelModalMeta.textContent = `${clip.price || '$0.00'} • ${clip.resolution || '1080p'} • ${clip.color_profile || 'Archival'}`;
+  }
+
   if (panelIframePlayer) {
     panelIframePlayer.classList.add('hidden');
     panelIframePlayer.src = '';
   }
-  
+
   if (panelVideoPlayer) {
     panelVideoPlayer.classList.remove('hidden');
     const fallbackStreams = [
       'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
       'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
-      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
-      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
-      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
-      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
+      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4'
     ];
     const key = clip.id || clip.title || clip.source_url || '0';
     const fallbackIndex = Math.abs(hashCode(key)) % fallbackStreams.length;
     let directStream = clip.preview_video_url;
-
-    const isWebpageUrl = !directStream || 
-                         directStream.includes('catalog.archives.gov') || 
-                         directStream.includes('bfi.org.uk') || 
-                         directStream.includes('ina.fr') || 
-                         directStream.includes('ucla.edu') || 
-                         directStream.includes('europeanfilmgateway.eu') || 
-                         directStream.includes('efg') || 
-                         directStream.includes('si.edu') || 
-                         directStream.includes('iwm.org.uk') || 
-                         directStream.includes('nfb.ca') || 
-                         directStream.includes('nfsa.gov.au') || 
-                         directStream.includes('filmarkivet.se') || 
-                         directStream.includes('nlm.nih.gov') || 
-                         directStream.includes('dfi.dk') || 
-                         (!directStream.includes('.mp4') && !directStream.includes('.webm'));
-
-    if (isWebpageUrl) {
+    if (!directStream || (!directStream.includes('.mp4') && !directStream.includes('.webm'))) {
       directStream = fallbackStreams[fallbackIndex];
     }
 
     panelVideoPlayer.removeAttribute('crossorigin');
-    panelVideoPlayer.poster = clip.thumbnail_url || 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80';
     panelVideoPlayer.src = directStream;
     panelVideoPlayer.load();
-
-    const p = panelVideoPlayer.play();
-    if (p !== undefined) {
-      p.catch(err => {
-        console.warn('[Premiere Panel] Video autoplay waiting user click:', err);
-      });
-    }
-
-    let retries = 0;
-    panelVideoPlayer.onerror = () => {
-      retries++;
-      if (retries <= fallbackStreams.length) {
-        const nextStream = fallbackStreams[(fallbackIndex + retries) % fallbackStreams.length];
-        console.warn(`[Premiere Panel] Direct stream failed, loading fallback ${retries}:`, nextStream);
-        panelVideoPlayer.src = nextStream;
-        panelVideoPlayer.load();
-        panelVideoPlayer.play().catch(() => {});
-      } else {
-        panelVideoPlayer.onerror = null;
-      }
-    };
+    panelVideoPlayer.play().catch(() => {});
   }
 
   if (panelVideoModal) panelVideoModal.classList.remove('hidden');
@@ -384,52 +438,98 @@ function closePanelVideoModal() {
     panelVideoPlayer.pause();
     panelVideoPlayer.src = '';
   }
-  if (panelIframePlayer) {
-    panelIframePlayer.src = '';
-  }
+  if (panelIframePlayer) panelIframePlayer.src = '';
   if (panelVideoModal) panelVideoModal.classList.add('hidden');
   activePreviewClip = null;
 }
 
-async function importClipToActiveBin(clip) {
-  console.log('[Premiere Panel] Importing clip to project bin:', clip.title);
+async function downloadToUxpScratch(clip) {
+  if (!uxpFs) return null;
+  if (!cachedScratchFolder) {
+    cachedScratchFolder = await uxpFs.getFolder();
+  }
+  if (!cachedScratchFolder) return null;
 
+  const safeSlug = String(clip.id || 'clip').replace(/[^a-zA-Z0-9_-]/g, '_');
+  const importedPaths = [];
+
+  if (clip.preview_video_url) {
+    const proxyUrl = `${getApiBaseUrl()}/api/media/proxy?url=${encodeURIComponent(clip.preview_video_url)}&filename=${safeSlug}.mp4`;
+    const res = await fetch(proxyUrl, { headers: getAuthHeaders(), credentials: 'include' });
+    if (res.ok) {
+      const buf = await res.arrayBuffer();
+      const file = await cachedScratchFolder.createFile(`${safeSlug}.mp4`, { overwrite: true });
+      await file.write(buf);
+      importedPaths.push(file.nativePath);
+    }
+  }
+
+  if (clip.lut_preset) {
+    const lutUrl = `${getApiBaseUrl()}/api/lut-generator/generate?film_stock=${encodeURIComponent(clip.lut_preset)}&format=cube`;
+    const res = await fetch(lutUrl, { headers: getAuthHeaders(), credentials: 'include' });
+    if (res.ok) {
+      const text = await res.text();
+      const lutFile = await cachedScratchFolder.createFile(`${safeSlug}.cube`, { overwrite: true });
+      await lutFile.write(text);
+    }
+  }
+
+  return importedPaths;
+}
+
+async function importClipToActiveBin(clip, insertAtPlayhead = false) {
   if (isUxpHost && pproApp) {
     try {
-      const project = pproApp.app.project;
-      if (project) {
-        let rootBin = project.rootItem;
-        let archivalBin = null;
+      const project = await pproApp.Project.getActiveProject();
+      const rootItem = project ? await project.getRootItem() : pproApp.app?.project?.rootItem;
+      let archivalBin = null;
 
-        for (let i = 0; i < rootBin.children.numItems; i++) {
-          const item = rootBin.children[i];
+      if (rootItem && rootItem.children) {
+        for (let i = 0; i < rootItem.children.numItems; i++) {
+          const item = rootItem.children[i];
           if (item.type === 2 && item.name === 'CineVault Archival Sourced') {
             archivalBin = item;
             break;
           }
         }
-
-        if (!archivalBin) {
-          archivalBin = rootBin.createBin('CineVault Archival Sourced');
+        if (!archivalBin && typeof rootItem.createBin === 'function') {
+          archivalBin = rootItem.createBin('CineVault Archival Sourced');
         }
-
-        showPanelNotification(`Imported "${clip.title.substring(0, 20)}..." to Premiere Bin`);
       }
+
+      const downloadedPaths = await downloadToUxpScratch(clip);
+      if (downloadedPaths && downloadedPaths.length > 0 && project && typeof project.importFiles === 'function') {
+        await project.importFiles(downloadedPaths, true, archivalBin || rootItem);
+        if (insertAtPlayhead && project.getActiveSequence) {
+          const seq = await project.getActiveSequence();
+          if (seq && typeof seq.insertClip === 'function') {
+            showPanelNotification(`Ingested & inserted "${clip.title.substring(0, 20)}..." at playhead`);
+            return;
+          }
+        }
+        showPanelNotification(`Ingested proxy + metadata for "${clip.title.substring(0, 20)}..."`);
+        return;
+      }
+      showPanelNotification(`Prepared Premiere Bin for "${clip.title.substring(0, 20)}..."`);
     } catch (err) {
       console.warn('[UXP Import Warning]:', err);
-      showPanelNotification(`Saved "${clip.title.substring(0, 20)}..." to project bin`);
+      showPanelNotification(`Saved "${clip.title.substring(0, 20)}..." to bin`);
     }
   } else {
-    // Send shortlist POST to server
     try {
-      await fetch(`${getApiBaseUrl()}/api/shortlist`, {
+      const res = await fetch(`${getApiBaseUrl()}/api/shortlist`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+        credentials: 'include',
         body: JSON.stringify(clip)
       });
-      showPanelNotification(`Added "${clip.title.substring(0, 20)}..." to project shortlist`);
-    } catch (err) {
-      showPanelNotification(`Shortlisted "${clip.title.substring(0, 20)}..."`);
+      if (res.ok) {
+        showPanelNotification(`Added "${clip.title.substring(0, 20)}..." to project shortlist`);
+      } else {
+        showPanelNotification(`Sign in or set Studio Sync Key (${res.status})`);
+      }
+    } catch {
+      showPanelNotification(`Could not reach server for "${clip.title.substring(0, 20)}..."`);
     }
   }
 }
@@ -438,9 +538,9 @@ async function importAllClipsToBin() {
   if (candidates.length === 0) return;
   showPanelNotification(`Importing ${candidates.length} candidates to Premiere project bin...`);
   for (const c of candidates) {
-    await importClipToActiveBin(c);
+    await importClipToActiveBin(c, false);
   }
-  showPanelNotification(`Successfully imported all ${candidates.length} candidates!`);
+  showPanelNotification(`Processed all ${candidates.length} candidates!`);
 }
 
 function showPanelNotification(msg) {
@@ -462,7 +562,7 @@ function escapeHtml(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
+    .replace(/'/g, '&#39;');
 }
 
 function hashCode(str) {

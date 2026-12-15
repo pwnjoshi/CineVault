@@ -38,11 +38,14 @@ import licensingRouter from './routes/licensing';
 import projectsRouter from './routes/projects';
 import mcpRouter from './routes/mcp';
 import copilotRouter from './routes/copilot';
+import mediaProxyRouter from './routes/media-proxy';
 import { requireAuth } from './auth';
+import { INSTITUTIONAL_VAULTS } from './library-catalog';
 import { globalApiLimiter, searchOrchestrationLimiter, mutationLimiter } from './rate-limiter';
 
 const app = express();
 app.disable('x-powered-by');
+app.set('trust proxy', 1);
 
 // Production Security Hardening Headers
 app.use((req, res, next) => {
@@ -55,15 +58,16 @@ app.use((req, res, next) => {
   next();
 });
 
-if (process.env.CLERK_SECRET_KEY && process.env.CLERK_PUBLISHABLE_KEY && process.env.CLERK_PUBLISHABLE_KEY.startsWith('pk_')) {
+const clerkPublishableKey = process.env.CLERK_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
+if (process.env.CLERK_SECRET_KEY && clerkPublishableKey && clerkPublishableKey.startsWith('pk_')) {
   try {
-    app.use('/api', clerkMiddleware());
+    app.use('/api', clerkMiddleware({ publishableKey: clerkPublishableKey, secretKey: process.env.CLERK_SECRET_KEY }));
     console.log('[Auth] Clerk Middleware successfully attached to /api');
   } catch (err) {
     console.warn('[Auth] Clerk Middleware initialization skipped:', err);
   }
 } else {
-  console.log('[Auth] Running in high-performance zero-block local authentication mode');
+  console.log('[Auth] Running in local/API-key authentication mode');
 }
 const PORT = process.env.PORT || 4000;
 
@@ -86,7 +90,9 @@ app.use(cors({
     ) {
       return callback(null, true);
     }
-    return callback(new Error('CORS origin not allowed'));
+    const corsErr: any = new Error('CORS origin not allowed');
+    corsErr.status = 403;
+    return callback(corsErr);
   },
   credentials: true
 }));
@@ -97,7 +103,8 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use((req, res, next) => {
   const start = Date.now();
   res.on('finish', () => {
-    console.log(`[HTTP] ${req.method} ${req.originalUrl} - ${res.statusCode} (${Date.now() - start}ms)`);
+    const safeUrl = req.originalUrl.replace(/([?&](?:token|ticket)=)[^&]+/gi, '$1[REDACTED]');
+    console.log(`[HTTP] ${req.method} ${safeUrl} - ${res.statusCode} (${Date.now() - start}ms)`);
   });
   next();
 });
@@ -108,7 +115,7 @@ import { syncBroadcaster } from './sync-service';
 app.use('/api', globalApiLimiter);
 
 // Server-Sent Events (SSE) Live Sync Pipeline for Premiere Pro & Web Workspaces
-app.get('/api/live-sync', (req, res) => {
+app.get('/api/live-sync', requireAuth, (req, res) => {
   syncBroadcaster.handleConnection(req, res);
 });
 
@@ -127,6 +134,7 @@ app.use('/api/mcp', requireAuth, mcpRouter);
 app.use('/api/copilot', requireAuth, searchOrchestrationLimiter, copilotRouter);
 app.use('/api/shortlist', requireAuth, mutationLimiter, shortlistRouter);
 app.use('/api/monitor', requireAuth, mutationLimiter, monitorRouter);
+app.use('/api/media', requireAuth, mediaProxyRouter);
 app.use('/api/samples', sampleDataRouter);
 app.use('/api', sampleDataRouter); // for /api/status
 
@@ -189,7 +197,7 @@ app.get(['/health', '/api/health'], (req, res) => {
     status: 'ok',
     service: 'CineVault Studio',
     version: '2.0.0',
-    vaults_count: 25,
+    vaults_count: INSTITUTIONAL_VAULTS.length,
     mcp_tools_count: 12,
     uptime_seconds: Math.round(process.uptime()),
     time: new Date().toISOString()
@@ -197,7 +205,7 @@ app.get(['/health', '/api/health'], (req, res) => {
 });
 
 // Catch-all for API 404
-app.get('/api/*', (req, res) => {
+app.all('/api/*', (req, res) => {
   res.status(404).json({ error: 'API endpoint not found' });
 });
 
@@ -220,9 +228,12 @@ app.get(['/', '/dashboard'], (req, res) => {
 
 // Error handling middleware
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
-  console.error('[Unhandled Error]:', err);
-  res.status(500).json({
-    error: 'Internal Server Error',
+  const status = err?.status || 500;
+  if (status >= 500) {
+    console.error('[Unhandled Error]:', err);
+  }
+  res.status(status).json({
+    error: status === 403 ? 'Forbidden' : 'Internal Server Error',
     message: err.message || 'An unexpected error occurred'
   });
 });
@@ -231,7 +242,7 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
 if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
   app.listen(PORT, () => {
     const hasParallelKey = !!(process.env.PARALLEL_API_KEY && process.env.PARALLEL_API_KEY.trim().length > 5);
-    const gcpProject = process.env.GOOGLE_CLOUD_PROJECT_ID || 'trustfix-506602';
+    const gcpProject = process.env.GOOGLE_CLOUD_PROJECT_ID || 'not-configured';
 
     console.log(`
 =====================================================

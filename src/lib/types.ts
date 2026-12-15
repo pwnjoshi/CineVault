@@ -15,6 +15,12 @@ export interface ArchivalCandidate {
   source_name: string;
   source_url?: string;
   pd_claim: 'verified' | 'unverified' | 'commercial' | 'not_claimed';
+  license_scope?: string | null;
+  jurisdiction?: string;
+  publication_year?: number | null;
+  rights_statement_url?: string | null;
+  clearance_status?: 'pending' | 'approved' | 'flagged';
+  reviewed_by?: string | null;
   price: string;
   resolution: string;
   duration_formatted?: string;
