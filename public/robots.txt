@@ -1,7 +1,4 @@
 User-agent: *
 Allow: /
-Allow: /docs
-Allow: /dashboard
-Allow: /premiere
 
-Sitemap: https://cinevault.studio/sitemap.xml
+Sitemap: https://cinevault.techsangi.com.np/sitemap.xml

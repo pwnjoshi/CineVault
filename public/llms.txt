@@ -1,0 +1,21 @@
+# CineVault Studio
+
+> Archival and stock footage sourcing and rights-clearance workspace for documentary and video editors. Search 50+ public archives and national film vaults, review provenance, and export cutlists to your editing software.
+
+## Who it's for
+
+Documentary filmmakers, video editors and producers who need archival B-roll with documented provenance.
+
+## Key features
+
+- Search 50+ institutional film vaults and public archives (including NASA, NARA, Library of Congress, ESA, DVIDS and Wikimedia Commons)
+- Public-domain labeling per clip; commercial clips are labeled before export
+- Script and voiceover-to-B-roll alignment: paste a treatment or timecoded narration and get archival clips mapped to each beat
+- Export SMPTE-trimmed sequences to Adobe Premiere Pro (live panel + XML), DaVinci Resolve (FCPXML + .cube 3D LUTs), Final Cut Pro and Avid Media Composer (CMX 3600 EDL), plus broadcast cue sheets
+- Chain-of-Title Clearance Record: a printable provenance certificate with source archive, public-domain basis, SHA-256 audit seal and cue sheet
+
+## Links
+
+- Home: https://cinevault.techsangi.com.np/
+
+Made by Tech Sangi https://techsangi.com.np
